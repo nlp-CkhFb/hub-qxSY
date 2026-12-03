@@ -1,0 +1,36 @@
+{
+  "method": "bm25",
+  "argv": [
+    "baseline\\bm25.py"
+  ],
+  "args": {
+    "data_dir": "D:\\CK\\study\\八斗\\课程\\week8-文本匹配\\week8-文本匹配\\code2\\data\\lcqmc",
+    "split": "validation",
+    "k1": 1.5,
+    "b": 0.75,
+    "limit": 0
+  },
+  "env": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "time": "2026-12-03 09:29:15",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "transformers": "5.22.2"
+  },
+  "runtime_s": 34.53,
+  "metrics": {
+    "accuracy": 0.7213133378777551,
+    "f1": 0.7202368286046504,
+    "f1_pos": 0.7376189966841373,
+    "threshold": 67.7619592507106,
+    "score_min": 0.0,
+    "score_max": 211.7561
+  },
+  "n_samples": 8802,
+  "split": "validation",
+  "k1": 1.5,
+  "b": 0.75,
+  "score_ms_per_pair": 0.012
+}

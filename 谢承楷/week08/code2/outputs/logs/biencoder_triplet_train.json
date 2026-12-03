@@ -1,0 +1,88 @@
+{
+  "method": "biencoder_triplet",
+  "argv": [
+    "biencoder/train.py",
+    "--loss",
+    "triplet",
+    "--epochs",
+    "3",
+    "--num_hidden_layers",
+    "4",
+    "--batch_size",
+    "32",
+    "--seed",
+    "42",
+    "--log_every",
+    "50"
+  ],
+  "args": {
+    "bert_path": "F:\\huggingface_cache\\models\\roberta",
+    "data_dir": "D:\\CK\\study\\八斗\\课程\\week8-文本匹配\\week8-文本匹配\\code2\\data\\lcqmc",
+    "loss": "triplet",
+    "pool": "mean",
+    "num_hidden_layers": 4,
+    "epochs": 3,
+    "batch_size": 32,
+    "max_length": 64,
+    "lr": 2e-05,
+    "head_lr_mult": 5.0,
+    "warmup_ratio": 0.1,
+    "grad_accum": 1,
+    "margin": 0.3,
+    "balance_train": 0,
+    "tag": "",
+    "seed": 42,
+    "log_every": 50
+  },
+  "env": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "time": "2026-12-03 09:51:32",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "transformers": "5.22.2"
+  },
+  "params": 45564672,
+  "log_every": 50,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.017546,
+      "epoch_time_s": 146.3,
+      "val_acc": 0.713701,
+      "val_f1_weighted": 0.713654,
+      "val_f1_pos": 0.710012,
+      "threshold": 0.92,
+      "lr": 1.4810810810810811e-05
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.005447,
+      "epoch_time_s": 152.7,
+      "val_acc": 0.722449,
+      "val_f1_weighted": 0.722229,
+      "val_f1_pos": 0.714436,
+      "threshold": 0.91,
+      "lr": 7.4054054054054055e-06
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.003939,
+      "epoch_time_s": 157.4,
+      "val_acc": 0.724608,
+      "val_f1_weighted": 0.72389,
+      "val_f1_pos": 0.70984,
+      "threshold": 0.91,
+      "lr": 0.0
+    }
+  ],
+  "total_elapsed_s": 457.8,
+  "finished": true,
+  "train_elapsed_s": 456.4,
+  "best_epoch": 3,
+  "best_val_f1": 0.7239,
+  "threshold": 0.91,
+  "ckpt": "D:\\CK\\study\\八斗\\课程\\week8-文本匹配\\week8-文本匹配\\code2\\outputs\\checkpoints\\biencoder_triplet_best.pt",
+  "peak_gpu_mb": 1815.4
+}
