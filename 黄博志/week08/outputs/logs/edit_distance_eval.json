@@ -1,0 +1,44 @@
+{
+  "method": "edit_distance",
+  "argv": [
+    "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week08\\baseline\\edit_distance.py"
+  ],
+  "args": {
+    "data_dir": "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week08\\data\\lcqmc",
+    "split": "validation",
+    "limit": 0
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "time": "2026-12-03 22:08:45",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 1650 Ti",
+    "transformers": "5.19.0"
+  },
+  "runtime_s": 6.5,
+  "metrics": {
+    "accuracy": 0.6558736650761191,
+    "f1": 0.6476841302489232,
+    "f1_pos": 0.5940222490282804,
+    "threshold": 0.73
+  },
+  "primary_variant": "char_jaccard",
+  "variants": {
+    "levenshtein": {
+      "accuracy": 0.6031583730970234,
+      "f1": 0.6014516288926849,
+      "f1_pos": 0.627572235846039,
+      "threshold": 0.51
+    },
+    "char_jaccard": {
+      "accuracy": 0.6558736650761191,
+      "f1": 0.6476841302489232,
+      "f1_pos": 0.5940222490282804,
+      "threshold": 0.73
+    }
+  },
+  "n_samples": 8802,
+  "split": "validation"
+}

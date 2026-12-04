@@ -1,0 +1,58 @@
+{
+  "method": "edit_distance_test",
+  "argv": [
+    "baseline/edit_distance.py",
+    "--split",
+    "test",
+    "--tag",
+    "test",
+    "--lev_threshold",
+    "0.51",
+    "--jac_threshold",
+    "0.73"
+  ],
+  "args": {
+    "data_dir": "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week08\\data\\lcqmc",
+    "split": "test",
+    "limit": 0,
+    "tag": "test",
+    "lev_threshold": 0.51,
+    "jac_threshold": 0.73
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "time": "2026-12-03 23:48:43",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 1650 Ti",
+    "transformers": "5.19.0"
+  },
+  "runtime_s": 3.59,
+  "metrics": {
+    "accuracy": 0.70088,
+    "f1": 0.6938133071491492,
+    "f1_pos": 0.647297424771248,
+    "threshold": 0.73,
+    "threshold_tuned_on": "manual"
+  },
+  "primary_variant": "char_jaccard",
+  "variants": {
+    "levenshtein": {
+      "accuracy": 0.61184,
+      "f1": 0.6093196026147154,
+      "f1_pos": 0.6406990521327014,
+      "threshold": 0.51,
+      "threshold_tuned_on": "manual"
+    },
+    "char_jaccard": {
+      "accuracy": 0.70088,
+      "f1": 0.6938133071491492,
+      "f1_pos": 0.647297424771248,
+      "threshold": 0.73,
+      "threshold_tuned_on": "manual"
+    }
+  },
+  "n_samples": 12500,
+  "split": "test"
+}

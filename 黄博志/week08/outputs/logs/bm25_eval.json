@@ -1,0 +1,36 @@
+{
+  "method": "bm25",
+  "argv": [
+    "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week08\\baseline\\bm25.py"
+  ],
+  "args": {
+    "data_dir": "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week08\\data\\lcqmc",
+    "split": "validation",
+    "k1": 1.5,
+    "b": 0.75,
+    "limit": 0
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "time": "2026-12-03 22:08:33",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 1650 Ti",
+    "transformers": "5.19.0"
+  },
+  "runtime_s": 5.56,
+  "metrics": {
+    "accuracy": 0.7213133378777551,
+    "f1": 0.7202368286046504,
+    "f1_pos": 0.7376189966841373,
+    "threshold": 67.7619592507106,
+    "score_min": 0.0,
+    "score_max": 211.7561
+  },
+  "n_samples": 8802,
+  "split": "validation",
+  "k1": 1.5,
+  "b": 0.75,
+  "score_ms_per_pair": 0.023
+}

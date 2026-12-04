@@ -1,0 +1,15 @@
+# 本项目运行时依赖（以本机实际安装版本为准，不锁版本）
+# 实测环境：Python 3.12.14 / torch 2.6.0+cu124 / transformers 5.19.0 / GTX 1650 Ti 4GB
+
+# ── 核心：BERT 两种范式 + 基线 ──────────────────────────────────────────
+torch
+transformers
+
+# ── 评估与可视化 ────────────────────────────────────────────────────────
+scikit-learn          # Acc / F1 / classification_report / LinearSVC（baseline/tfidf_svm.py）
+matplotlib            # 相似度分布图、数据探索图、方法对比柱状图
+tqdm                  # 进度条（非终端环境自动关闭，不会刷爆 console.log）
+
+# ── 可选：不装也能跑 ────────────────────────────────────────────────────
+# faiss-cpu           # service/match_service.py 的 search() 大批量文档时加速（内积索引=余弦）
+# rank_bm25           # 本项目的 BM25 是手写的（pair 级打分用库反而绕），不装不影响

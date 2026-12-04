@@ -1,0 +1,50 @@
+{
+  "method": "tfidf_svm_test",
+  "argv": [
+    "baseline/tfidf_svm.py",
+    "--split",
+    "test",
+    "--tag",
+    "test",
+    "--threshold",
+    "-0.032467"
+  ],
+  "args": {
+    "data_dir": "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week08\\data\\lcqmc",
+    "split": "test",
+    "C": 1.0,
+    "ngram_min": 1,
+    "ngram_max": 3,
+    "max_features": 300000,
+    "tag": "test",
+    "threshold": -0.032467
+  },
+  "env": {
+    "python": "3.12.14",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "time": "2026-12-03 23:48:55",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce GTX 1650 Ti",
+    "transformers": "5.19.0"
+  },
+  "runtime_s": 6.92,
+  "metrics": {
+    "accuracy": 0.68304,
+    "f1": 0.6775708085103546,
+    "f1_pos": 0.719563986409966,
+    "threshold": -0.032467,
+    "threshold_tuned_on": "manual"
+  },
+  "n_samples": 12500,
+  "split": "test",
+  "C": 1.0,
+  "ngram": "1-3",
+  "n_features": 114225,
+  "fit_s": 0.5,
+  "metrics_at_default_threshold": {
+    "accuracy": 0.688,
+    "f1": 0.6839442594630525,
+    "f1_pos": 0.719747053751078
+  }
+}
