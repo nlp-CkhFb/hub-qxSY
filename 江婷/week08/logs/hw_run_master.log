@@ -1,0 +1,786 @@
+[0s] === 1/6 词面基线 ===
+统计训练集语料（IDF 只能来自训练集）...
+  训练集 30,000 对 → 去重句子 54,127 句，平均长度 20.8 token，耗时 0.2s
+
+对 8,802 对句子打分...
+
+==================================================================
+BM25 基线（validation，8,802 条，k1=1.5, b=0.75）
+  分数区间      : 0.000 ~ 211.756
+  搜索到的最优阈值: 67.7620
+  Accuracy      : 0.7213
+  F1 (weighted) : 0.7202
+  F1 (正例)     : 0.7376
+  打分耗时      : 0.0s（0.01 ms/对）
+
+注：BM25 完全不懂语义 —— 同义改写句（'花呗能推迟还款吗' vs '借呗可以延后还吗'）
+    只要关键词不重合分数就很低。这正是后面要上 BERT/向量模型的理由。
+[log] 基线汇总已更新 → outputs/logs/baseline_eval.json
+[log] 评测结果 → outputs/logs/bm25_eval.json
+[log] 控制台日志 → outputs/logs/bm25_console.log
+数据集: validation.jsonl  样本数 8,802  正例 4402/8802 = 50.0%
+
+========================================================================
+编辑距离 / 字符 Jaccard 基线（validation，8,802 条）
+方法                          阈值      Acc    F1(w)  F1(pos)       耗时
+------------------------------------------------------------------------
+归一化编辑距离                   0.51   0.6032   0.6015   0.6276     0.1s
+字符 Jaccard                0.73   0.6559   0.6477   0.5940     0.0s
+
+注：两个分数都在 validation 上搜阈值（101 个候选点，取 weighted F1 最高）。
+    这两个基线完全不用训练，却已经不低 —— 说明 AFQMC 里大量样本靠字面就能判对，
+    BERT 的收益要从这个基线往上算净提升，而不是从 0 开始算。
+[log] 基线汇总已更新 → outputs/logs/baseline_eval.json
+[log] 评测结果 → outputs/logs/edit_distance_eval.json
+[log] 控制台日志 → outputs/logs/edit_distance_console.log
+训练集 30,000 对 | 评估集（validation）8,802 对
+训练集正例比例 58.4%
+特征维度 114,225，向量化耗时 0.8s
+LinearSVC 训练完成，耗时 0.1s
+
+======================================================================
+TF-IDF(1-3 gram) + LinearSVC（validation，8,802 条）
+  decision 区间   : -2.477 ~ 2.050
+  搜索到的最优阈值: -0.0325
+  Accuracy       : 0.6444
+  F1 (weighted)  : 0.6444
+  F1 (正例)      : 0.6442
+  [对照] 阈值=0 时: Acc 0.6425 / F1(w) 0.6423
+  推理耗时       : 0.0s（0.000 ms/对）
+
+注：这个基线的特征是纯字面 n-gram，同义改写（换词不换意思）依然抓不住，
+    所以它和 BERT 的差距就是「预训练语义表示」真正带来的收益。
+[log] 基线汇总已更新 → outputs/logs/baseline_eval.json
+[log] 评测结果 → outputs/logs/tfidf_svm_eval.json
+[log] 控制台日志 → outputs/logs/tfidf_svm_console.log
+[14s] 基线完成
+[14s] === 2/6 BiEncoder cosine (BERT4) ===
+W1203 12:04:38.925000 83025 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps
+Loss 类型: cosine  池化策略: mean  BERT 层数: 4  Epochs: 2
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch  (AFQMC test 无正样本，仅供参考)
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 33983.29it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 626  Warmup 步数: 62
+Epoch 1/2 | train_loss=0.2716 | val_acc=0.7337 val_f1=0.7335 val_f1_pos=0.7257 threshold=0.86 | 166s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_cosine_best.pt  (val_f1=0.7335)
+Epoch 2/2 | train_loss=0.2145 | val_acc=0.7424 val_f1=0.7424 val_f1_pos=0.7442 threshold=0.83 | 210s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_cosine_best.pt  (val_f1=0.7424)
+[log] 训练总结 → outputs/logs/biencoder_cosine_lcqmc_bert4_cosine_train.json
+[log] 逐步曲线 → outputs/logs/biencoder_cosine_lcqmc_bert4_cosine_steps.jsonl
+[log] 控制台日志 → outputs/logs/biencoder_cosine_lcqmc_bert4_cosine_console.log
+
+训练完成。最优 val_f1=0.7424（epoch 2）
+最优 checkpoint → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_cosine_best.pt
+
+运行评估：python biencoder/evaluate.py --ckpt /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_cosine_best.pt
+[397s] BiEncoder cosine 完成
+[398s] === 3/6 BiEncoder triplet (BERT4) ===
+W1203 12:11:03.178000 84420 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps
+Loss 类型: triplet  池化策略: mean  BERT 层数: 4  Epochs: 2
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  TripletDataset: 构建 5,000 个三元组
+  triplet train :   5,000 三元组,   157 batch
+  val (pair)    :   8,802 对,       276 batch
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 28331.80it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 314  Warmup 步数: 31
+Epoch 1/2 | train_loss=0.0244 | val_acc=0.7003 val_f1=0.7003 val_f1_pos=0.6995 threshold=0.91 | 163s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_triplet_best.pt  (val_f1=0.7003)
+Epoch 2/2 | train_loss=0.0032 | val_acc=0.7020 val_f1=0.7019 val_f1_pos=0.6965 threshold=0.91 | 160s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_triplet_best.pt  (val_f1=0.7019)
+[log] 训练总结 → outputs/logs/biencoder_triplet_lcqmc_bert4_triplet_train.json
+[log] 逐步曲线 → outputs/logs/biencoder_triplet_lcqmc_bert4_triplet_steps.jsonl
+[log] 控制台日志 → outputs/logs/biencoder_triplet_lcqmc_bert4_triplet_console.log
+
+训练完成。最优 val_f1=0.7019（epoch 2）
+最优 checkpoint → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_triplet_best.pt
+
+运行评估：python biencoder/evaluate.py --ckpt /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_triplet_best.pt
+[728s] BiEncoder triplet 完成
+[728s] === 4/6 CrossEncoder (BERT4) ===
+W1203 12:16:33.658000 85640 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps
+BERT 层数: 4  Epochs: 2  Batch size: 32
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 34704.07it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 626  Warmup 步数: 62
+Epoch 1/2 | train_loss=0.4632 train_acc=0.7705 | val_acc=0.7432 val_f1=0.7411 val_f1_pos=0.7646 | 207s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_best.pt  (weighted_f1=0.7411)
+Epoch 2/2 | train_loss=0.2872 train_acc=0.8815 | val_acc=0.7605 val_f1=0.7592 val_f1_pos=0.7767 | 215s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_best.pt  (weighted_f1=0.7592)
+[log] 训练总结 → outputs/logs/crossencoder_lcqmc_bert4_train.json
+[log] 逐步曲线 → outputs/logs/crossencoder_lcqmc_bert4_steps.jsonl
+[log] 控制台日志 → outputs/logs/crossencoder_lcqmc_bert4_console.log
+
+训练完成。最优 weighted_f1=0.7592（epoch 2）
+最优 checkpoint → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_best.pt
+
+运行评估：python crossencoder/evaluate.py --ckpt /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_best.pt
+[1158s] CrossEncoder BERT4 完成
+[1158s] === 5/6 换基模 RoBERTa4 ===
+W1203 12:23:43.322000 87213 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps
+Loss 类型: cosine  池化策略: mean  BERT 层数: 4  Epochs: 2
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch  (AFQMC test 无正样本，仅供参考)
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 43722.74it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 626  Warmup 步数: 62
+Epoch 1/2 | train_loss=0.2727 | val_acc=0.7422 val_f1=0.7420 val_f1_pos=0.7489 threshold=0.86 | 207s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_cosine_best.pt  (val_f1=0.7420)
+Epoch 2/2 | train_loss=0.2224 | val_acc=0.7543 val_f1=0.7543 val_f1_pos=0.7557 threshold=0.86 | 203s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_cosine_best.pt  (val_f1=0.7543)
+[log] 训练总结 → outputs/logs/biencoder_cosine_lcqmc_roberta4_cosine_train.json
+[log] 逐步曲线 → outputs/logs/biencoder_cosine_lcqmc_roberta4_cosine_steps.jsonl
+[log] 控制台日志 → outputs/logs/biencoder_cosine_lcqmc_roberta4_cosine_console.log
+
+训练完成。最优 val_f1=0.7543（epoch 2）
+最优 checkpoint → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_cosine_best.pt
+
+运行评估：python biencoder/evaluate.py --ckpt /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_cosine_best.pt
+W1203 12:30:40.096000 88642 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps
+BERT 层数: 4  Epochs: 2  Batch size: 32
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 42505.79it/s]
+[0s] === 6/6 精简评估开始（已砍 RoBERTa-Cross 与 test 评测）===
+W1203 12:31:41.099000 88934 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: validation  数据: data/lcqmc  tag: lcqmc_bert4
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_best.pt
+
+=======================================================
+加载 crossencoder ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 57246.36it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  crossencoder                    0.7605        0.7592          argmax
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : crossencoder (0.7605)
+  最高 F1       : crossencoder  (0.7592)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_bert4.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_bert4.png
+[45s] compare BERT4 完成
+W1203 12:32:26.535000 89109 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: validation  数据: data/lcqmc  tag: lcqmc_roberta4
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_roberta4_best.pt
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt
+没有可用的 checkpoint，请先运行训练脚本。
+[51s] compare RoBERTa4 完成
+W1203 12:32:32.309000 89152 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+❌ checkpoint 不存在: outputs/checkpoints/biencoder_lcqmc_bert4_cosine_best.pt
+请先运行训练脚本（train_biencoder.py / train_crossencoder.py）
+[57s] === 精简评估全部完成 ===
+W1203 12:33:12.502000 89434 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: validation  数据: data/lcqmc  tag: lcqmc_bert4_cosine
+
+=======================================================
+加载 biencoder_cosine ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 54272.93it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_cosine_best.pt
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_cosine_best.pt
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  biencoder_cosine                0.7424        0.7424  threshold=0.83
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : biencoder_cosine (0.7424)
+  最高 F1       : biencoder_cosine  (0.7424)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_bert4_cosine.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_bert4_cosine.png
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_sim_distributions_lcqmc_bert4_cosine.png
+W1203 12:33:48.392000 89557 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: validation  数据: data/lcqmc  tag: lcqmc_bert4_triplet
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_triplet_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 51379.50it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_triplet_best.pt
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  biencoder_triplet               0.7020        0.7019  threshold=0.91
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : biencoder_triplet (0.7020)
+  最高 F1       : biencoder_triplet  (0.7019)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_bert4_triplet.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_bert4_triplet.png
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_sim_distributions_lcqmc_bert4_triplet.png
+W1203 12:34:28.307000 89689 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: validation  数据: data/lcqmc  tag: lcqmc_roberta4_cosine
+
+=======================================================
+加载 biencoder_cosine ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 32653.02it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_roberta4_cosine_best.pt
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_cosine_best.pt
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  biencoder_cosine                0.7545        0.7545  threshold=0.86
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : biencoder_cosine (0.7545)
+  最高 F1       : biencoder_cosine  (0.7545)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_roberta4_cosine.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_roberta4_cosine.png
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_sim_distributions_lcqmc_roberta4_cosine.png
+W1203 12:35:11.672000 89842 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+加载 checkpoint: outputs/checkpoints/biencoder_cosine_lcqmc_bert4_cosine_best.pt
+数据集: validation.jsonl  共 8,802 条
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 39224.92it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+整体准确率: 0.7424  错误数: 2267
+
+============================================================
+Bad Case 汇总  (共 2267 个错误)
+────────────────────────────────────────────────────────────
+  FP 假阳性（预测相似，实际不同）: 1162 条
+    其中高置信度错误  (Δscore>0.15):  29 条
+    其中临界错误     (Δscore≤0.15): 1133 条
+  FN 假阴性（预测不同，实际相似）: 1105 条
+    其中高置信度错误  (Δscore>0.15): 411 条
+    其中临界错误     (Δscore≤0.15): 694 条
+
+────────────────────────────────────────────────────────────
+Bad Case 语言特征分析：
+
+  【FP（假阳性）】共 1162 条
+    长度差     : 均值=1.2  中位=1
+    s1 长度    : 均值=10.4
+    s2 长度    : 均值=10.4
+    字符 Jaccard: 均值=0.696  （1=完全重叠，0=无共同字符）
+
+  【FN（假阴性）】共 1105 条
+    长度差     : 均值=2.3  中位=2
+    s1 长度    : 均值=14.7
+    s2 长度    : 均值=15.0
+    字符 Jaccard: 均值=0.570  （1=完全重叠，0=无共同字符）
+
+============================================================
+
+  FP 高置信度错误（score最高的10条） (展示 10 条)：
+    score=0.999  | '男人对女人说的情话'
+                  | '女人对男人说的情话'
+
+    score=0.999  | '为什么我左脸比右脸大?'
+                  | '为什么我右脸比左脸大?'
+
+    score=0.998  | '女人喜欢男人什么部位？'
+                  | '男人喜欢女人什么部位？'
+
+    score=0.995  | '送女朋友什么生日礼物好'
+                  | '送男朋友什么生日礼物好？'
+
+    score=0.994  | '北京到成都的火车票'
+                  | '成都到北京的火车票'
+
+    score=0.994  | '重庆到西安的火车票'
+                  | '西安到重庆的火车票'
+
+    score=0.994  | '右耳朵里面疼'
+                  | '左耳朵里面疼'
+
+    score=0.993  | '现在什么行业最不挣钱'
+                  | '现在什么行业最挣钱'
+
+    score=0.992  | '左嘴角有痣的男人'
+                  | '右嘴角有痣的男人'
+
+    score=0.992  | '男生说女生可爱是什么意思？'
+                  | '女生说男生可爱是什么意思啊？'
+
+
+  FP 临界错误（10条） (展示 10 条)：
+    score=0.850  | '什么牌子的空调最好！'
+                  | '什么牌子的空调扇最好'
+
+    score=0.922  | '什么是智能手环'
+                  | '智能手环有什么用'
+
+    score=0.863  | '蛋黄吃多了有什么坏处'
+                  | '吃鸡蛋白过多有什么坏处'
+
+    score=0.930  | '三星手机屏幕是不是最好的？'
+                  | '三星手机的屏幕是不是都很好'
+
+    score=0.891  | '怎样买液晶电视？'
+                  | '怎样的液晶电视才好'
+
+    score=0.914  | '冬天爱上火吃什么好？'
+                  | '冬天吃什么不上火？'
+
+    score=0.852  | 'qq音乐和陌陌咋打不开了呢?'
+                  | '微信和陌陌为啥都打不开了'
+
+    score=0.884  | '什么东西不好吃？'
+                  | '簋街什么东西好吃'
+
+    score=0.899  | '男人为什么爱美女'
+                  | '男人为什么要看美女'
+
+    score=0.857  | '造化是什么意思？'
+                  | '造化者是什么意思？'
+
+
+  FN 高置信度错误（score最低的10条） (展示 10 条)：
+    score=0.107  | '女人一生要睡几个男人采划算？'
+                  | '女人一生睡几个男人最好？'
+
+    score=0.122  | '福建林业职业技术学院好不好'
+                  | '福建林业职业技术学院的情况'
+
+    score=0.142  | '安徽新华学院怎么样？'
+                  | '安徽新华学院垃圾么?'
+
+    score=0.179  | '男人为什么喜欢吃女人的乳房'
+                  | '为什么男人这么喜欢吮吸女人的乳头？'
+
+    score=0.184  | '谁告诉我这个电影的名字吖}}'
+                  | '大家帮我看下这是哪部电影？'
+
+    score=0.196  | '沈阳建筑大学如何啊？好吗'
+                  | '沈阳建筑大学怎么样啊，是985,吗?'
+
+    score=0.202  | '厦门海洋职业技术学院不好'
+                  | '厦门海洋职业技术学院'
+
+    score=0.205  | 'GTX650显卡为什么玩游戏很卡？'
+                  | 'GTX650显卡玩游戏出现卡帧，以前没有过啊'
+
+    score=0.223  | '学画画，以后做什么有前途？'
+                  | '我是学画画的，感觉很迷茫唉，以后能干些什么呢'
+
+    score=0.224  | '大姨妈是什么意思啊？汗嗒嗒。'
+                  | '网上说的什么大姨妈是什么意思？'
+
+
+  FN 临界错误（10条） (展示 10 条)：
+    score=0.681  | '开初婚未育证明怎么弄？'
+                  | '初婚未育情况证明怎么开？'
+
+    score=0.719  | '校花的贴身高手打给什么时候完结'
+                  | '校花的贴身高手什么时候可以写完'
+
+    score=0.719  | '一只蜜蜂落在日历上（打一成语）'
+                  | '一只蜜蜂停在日历上（猜一成语）'
+
+    score=0.706  | '四川城市职业学院怎么样？'
+                  | '选择四川城市职业学院好不好?'
+
+    score=0.796  | '我的配置能玩刺客信条吗？'
+                  | '刺客信条这个配置能玩吗？'
+
+    score=0.810  | '电脑上下什么软件可以看湖南卫视直播'
+                  | '现在湖南卫视在电脑上哪个软件可以看现场直播'
+
+    score=0.752  | '什么牌子的面包机比较好？'
+                  | '面包机什么品牌好？要质量过硬的'
+
+    score=0.828  | '手机为什么会自动发短信？'
+                  | '为什么手机会自动发短信出去'
+
+    score=0.808  | '幽默搞笑的电影或者电视剧'
+                  | '找个搞笑的电影/电视剧'
+
+    score=0.778  | '这个手机号的是一个支付宝账户，这个邮箱的是一个支付宝账户的。'
+                  | '您有两个支付宝账户，一个是邮箱的账户，一个是手机号码的账户'
+
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_badcase_dist.png
+
+============================================================
+优化方向建议（基于当前 bad case 分析）
+============================================================
+
+【1】数据层面
+  ├─ 难负样本增强（Hard Negative Mining）
+  │    当前负样本是随机采样，FP 案例中很多是"话题相关但语义不同"的句对。
+  │    → 用训练好的 BiEncoder 在大规模数据中挖掘相似度高但标签为 0 的对，
+  │      加入训练集，提升负例的区分难度。
+  │
+  ├─ 数据增强（正样本扩充）
+  │    AFQMC 正样本只有 10K 条（31%），TripletLoss 三元组因此受限。
+  │    → 对正样本做同义改写（换词、调序），扩充正例数量。
+  │      可用 LLM API 批量生成改写句。
+  │
+  └─ 跨数据集迁移
+       LCQMC / BQ Corpus（已下载）包含更多样的问句对。
+       → 先在 LCQMC（238K 对）上预训练 Sentence-BERT，再 fine-tune 到 AFQMC，
+         利用大数据集的语义泛化能力。
+
+【2】模型层面（针对 FP：字符重叠高但语义不同）
+  ├─ 加大 CosineEmbeddingLoss 的 margin（0.3 → 0.5）
+  │    让模型对负例要求更严格，不只是让余弦相似度 < margin，
+  │    而是要推得更远，减少高词汇重叠带来的假阳性。
+  │
+  └─ 引入 Interaction 特征辅助
+       BiEncoder 看不到词序交互，而这类 FP 往往需要理解"借呗还款"vs"借呗账单"
+       的细粒度区别。可在顶层加一个轻量级 Cross-Attention（保留向量化能力）。
+
+【4】评估与部署层面
+  ├─ 阈值校准
+  │    当前阈值在 val 集上网格搜索，但 val 正负比（31:69）和线上分布可能不同。
+  │    → 收集真实线上日志，按实际分布重新校准阈值（Platt scaling 等）。
+  │
+  ├─ 两阶段级联（最实用的工程改进）
+  │    BiEncoder（召回 Top-K）→ CrossEncoder（精排 Top-1）
+  │    这是 rag_annual_report Reranker 的完整版。
+  │    → 可用当前两个 checkpoint 直接组合，无需重新训练。
+  │
+  └─ 训练更多 epoch + 全量 12 层
+       本次演示用 4 层 × 2 epoch，完整训练预计还能提升几个 F1 点。
+       → 建议学生实验：4 层 vs 12 层，1 epoch vs 4 epoch 的 2×2 消融。
+
+[0s] === 补跑 1/4 RoBERTa CrossEncoder ===
+W1203 12:56:09.269000 94795 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps
+BERT 层数: 4  Epochs: 2  Batch size: 32
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 54401.82it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 626  Warmup 步数: 62
+Epoch 1/2 | train_loss=0.4651 train_acc=0.7490 | val_acc=0.7690 val_f1=0.7678 val_f1_pos=0.7848 | 142s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt  (weighted_f1=0.7678)
+Epoch 2/2 | train_loss=0.2621 train_acc=0.8931 | val_acc=0.7774 val_f1=0.7768 val_f1_pos=0.7887 | 148s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt  (weighted_f1=0.7768)
+[log] 训练总结 → outputs/logs/crossencoder_lcqmc_roberta4_train.json
+[log] 逐步曲线 → outputs/logs/crossencoder_lcqmc_roberta4_steps.jsonl
+[log] 控制台日志 → outputs/logs/crossencoder_lcqmc_roberta4_console.log
+
+训练完成。最优 weighted_f1=0.7768（epoch 2）
+最优 checkpoint → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt
+
+运行评估：python crossencoder/evaluate.py --ckpt /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt
+[297s] RoBERTa-Cross 完成
+W1203 13:01:07.541000 95874 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: validation  数据: data/lcqmc  tag: lcqmc_roberta4
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_roberta4_best.pt
+
+=======================================================
+加载 crossencoder ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 53464.20it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  crossencoder                    0.7770        0.7764          argmax
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : crossencoder (0.7770)
+  最高 F1       : crossencoder  (0.7764)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_roberta4.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_roberta4.png
+[337s] RoBERTa 两路对比(val) 完成
+[337s] === 补跑 2/4 test 集泛化评测 ===
+W1203 13:01:46.138000 96045 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: test  数据: data/lcqmc  tag: lcqmc_bert4_cosine
+
+=======================================================
+加载 biencoder_cosine ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 47397.04it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_cosine_best.pt
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_cosine_best.pt
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  biencoder_cosine                0.8054        0.8054  threshold=0.87
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : biencoder_cosine (0.8054)
+  最高 F1       : biencoder_cosine  (0.8054)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_bert4_cosine.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_bert4_cosine.png
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_sim_distributions_lcqmc_bert4_cosine.png
+W1203 13:02:40.594000 96242 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: test  数据: data/lcqmc  tag: lcqmc_bert4_triplet
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_triplet_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 34049.35it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_bert4_triplet_best.pt
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  biencoder_triplet               0.7706        0.7706  threshold=0.91
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : biencoder_triplet (0.7706)
+  最高 F1       : biencoder_triplet  (0.7706)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_bert4_triplet.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_bert4_triplet.png
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_sim_distributions_lcqmc_bert4_triplet.png
+W1203 13:03:36.519000 96430 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: test  数据: data/lcqmc  tag: lcqmc_roberta4_cosine
+
+=======================================================
+加载 biencoder_cosine ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 45814.71it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_roberta4_cosine_best.pt
+
+=======================================================
+加载 crossencoder ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_cosine_best.pt
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  biencoder_cosine                0.8086        0.8086  threshold=0.88
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : biencoder_cosine (0.8086)
+  最高 F1       : biencoder_cosine  (0.8086)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_roberta4_cosine.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_roberta4_cosine.png
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/biencoder_sim_distributions_lcqmc_roberta4_cosine.png
+[503s] test 评测完成
+[503s] === 补跑 3/4 同口径子集复评 ===
+W1203 13:04:32.438000 96613 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+数据集: validation.jsonl  全量 8,802 条
+采样  : 200 条（seed=42，正例 91/200 = 45.5%）
+设备  : mps
+
+方法（同一批样本）                                   Acc    F1(w)  F1(pos)  备注
+----------------------------------------------------------------------------------------
+BiEncoder + CosineEmbeddingLoss               —        —        —  缺文件 biencoder_cosine_best.pt
+BiEncoder + TripletLoss                       —        —        —  缺文件 biencoder_triplet_best.pt
+CrossEncoder + CrossEntropyLoss               —        —        —  缺文件 crossencoder_best.pt
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 46530.56it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+BiCos_BERT                               0.8100   0.8098   0.7889  threshold=0.83
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 62170.27it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+BiTri_BERT                               0.7150   0.7151   0.6885  threshold=0.91
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 110952.15it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+Cross_BERT                               0.7600   0.7600   0.7600  argmax
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 51718.58it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+BiCos_RoBERTa                            0.8200   0.8203   0.8085  threshold=0.86
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 105676.22it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+Cross_RoBERTa                            0.7950   0.7954   0.7831  argmax
+
+注：三列口径分别为 Accuracy / F1(weighted) / F1(二进制·正例)。
+    不均衡任务（正例 31%）**必须同时看 F1(正例)**：weighted F1 会被多数类托高。
+[514s] === 全部补跑完成 ===
+W1203 13:06:54.154000 97281 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: test  数据: data/lcqmc  tag: lcqmc_bert4
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_bert4_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_best.pt
+
+=======================================================
+加载 crossencoder ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 43077.62it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  crossencoder                    0.7814        0.7770          argmax
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : crossencoder (0.7814)
+  最高 F1       : crossencoder  (0.7770)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_bert4.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_bert4.png
+W1203 13:07:39.050000 97419 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+设备: mps  评估集: test  数据: data/lcqmc  tag: lcqmc_roberta4
+
+=======================================================
+加载 biencoder_cosine ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_best.pt
+
+=======================================================
+加载 biencoder_triplet ...
+  [SKIP] checkpoint 不存在: /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_roberta4_best.pt
+
+=======================================================
+加载 crossencoder ...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|██████████| 71/71 [00:00<00:00, 30789.45it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+
+=================================================================
+训练轮数（读自 checkpoint.args.epochs）：2
+方法                              Accuracy  F1(weighted)            额外信息
+-----------------------------------------------------------------
+  crossencoder                    0.8043        0.8015          argmax
+
+─────────────────────────────────────────────────────────────────
+结论速览：
+  最高 Accuracy : crossencoder (0.8043)
+  最高 F1       : crossencoder  (0.8015)
+
+对比日志 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/logs/method_comparison_lcqmc_roberta4.json
+  图表已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/figures/method_comparison_bar_lcqmc_roberta4.png

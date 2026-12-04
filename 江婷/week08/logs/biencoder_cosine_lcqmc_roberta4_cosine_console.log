@@ -1,0 +1,18 @@
+设备: mps
+Loss 类型: cosine  池化策略: mean  BERT 层数: 4  Epochs: 2
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch  (AFQMC test 无正样本，仅供参考)
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 43722.74it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 626  Warmup 步数: 62
+Epoch 1/2 | train_loss=0.2727 | val_acc=0.7422 val_f1=0.7420 val_f1_pos=0.7489 threshold=0.86 | 207s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_cosine_best.pt  (val_f1=0.7420)
+Epoch 2/2 | train_loss=0.2224 | val_acc=0.7543 val_f1=0.7543 val_f1_pos=0.7557 threshold=0.86 | 203s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_cosine_lcqmc_roberta4_cosine_best.pt  (val_f1=0.7543)

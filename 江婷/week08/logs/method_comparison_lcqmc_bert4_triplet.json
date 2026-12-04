@@ -1,0 +1,13 @@
+[
+  {
+    "accuracy": 0.77064,
+    "f1": 0.7705695762396546,
+    "f1_pos": 0.7665499552153734,
+    "auc": 0.8489820544000001,
+    "threshold": 0.91,
+    "label": "BiEncoder\n(TripletLoss)",
+    "color": "#4CAF50",
+    "key": "biencoder_triplet",
+    "type": "biencoder"
+  }
+]

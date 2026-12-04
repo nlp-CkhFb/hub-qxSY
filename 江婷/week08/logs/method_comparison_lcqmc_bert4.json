@@ -1,0 +1,11 @@
+[
+  {
+    "accuracy": 0.78136,
+    "f1": 0.7769532398210324,
+    "f1_pos": 0.8083046924317879,
+    "label": "CrossEncoder\n(CrossEntropyLoss)",
+    "color": "#FF9800",
+    "key": "crossencoder",
+    "type": "crossencoder"
+  }
+]

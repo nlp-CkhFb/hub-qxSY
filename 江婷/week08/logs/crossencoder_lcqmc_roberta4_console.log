@@ -1,0 +1,18 @@
+设备: mps
+BERT 层数: 4  Epochs: 2  Batch size: 32
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  train :  10,000 条,   313 batch
+  val   :   8,802 条,   276 batch
+  test  :  12,500 条,   391 batch
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 54401.82it/s]
+模型: CrossEncoder (layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 626  Warmup 步数: 62
+Epoch 1/2 | train_loss=0.4651 train_acc=0.7490 | val_acc=0.7690 val_f1=0.7678 val_f1_pos=0.7848 | 142s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt  (weighted_f1=0.7678)
+Epoch 2/2 | train_loss=0.2621 train_acc=0.8931 | val_acc=0.7774 val_f1=0.7768 val_f1_pos=0.7887 | 148s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/crossencoder_lcqmc_roberta4_best.pt  (weighted_f1=0.7768)

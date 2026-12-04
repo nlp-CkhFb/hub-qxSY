@@ -1,0 +1,18 @@
+设备: mps
+Loss 类型: triplet  池化策略: mean  BERT 层数: 4  Epochs: 2
+
+DataLoader 构建中...
+  [平衡采样] 正 5000 + 负 5000 = 10000 条（原训练集正 17525 / 负 12475）
+  TripletDataset: 构建 5,000 个三元组
+  triplet train :   5,000 三元组,   157 batch
+  val (pair)    :   8,802 对,       276 batch
+
+构建模型...
+Loading weights:   0%|          | 0/71 [00:00<?, ?it/s]Loading weights: 100%|##########| 71/71 [00:00<00:00, 28331.80it/s]
+模型: BiEncoder (pool=mean, layers=4)
+参数量: 45.6M  (BERT 骨干: 45.6M)
+总训练步数: 314  Warmup 步数: 31
+Epoch 1/2 | train_loss=0.0244 | val_acc=0.7003 val_f1=0.7003 val_f1_pos=0.6995 threshold=0.91 | 163s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_triplet_best.pt  (val_f1=0.7003)
+Epoch 2/2 | train_loss=0.0032 | val_acc=0.7020 val_f1=0.7019 val_f1_pos=0.6965 threshold=0.91 | 160s
+  ✓ 新最优模型已保存 → /Users/jting/Desktop/learning/08匹配任务/week08_hw/outputs/checkpoints/biencoder_triplet_lcqmc_bert4_triplet_best.pt  (val_f1=0.7019)

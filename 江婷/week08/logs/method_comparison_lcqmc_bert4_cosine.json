@@ -1,0 +1,13 @@
+[
+  {
+    "accuracy": 0.80544,
+    "f1": 0.8054280405177672,
+    "f1_pos": 0.8039025963554265,
+    "auc": 0.8885761024,
+    "threshold": 0.87,
+    "label": "BiEncoder\n(CosineEmbeddingLoss)",
+    "color": "#2196F3",
+    "key": "biencoder_cosine",
+    "type": "biencoder"
+  }
+]
