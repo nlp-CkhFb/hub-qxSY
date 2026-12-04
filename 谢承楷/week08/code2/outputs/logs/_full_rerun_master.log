@@ -1,0 +1,18 @@
+﻿[2026-12-03 09:32:59] ================ code2 鍏ㄩ噺閲嶈窇寮€濮嬶紙LCQMC + RoBERTa锛屽叡 8 姝ワ級================
+[2026-12-03 09:32:59] 鈻?寮€濮?1_biencoder_cosine : F:\Miniconda3\envs\hf\python.exe biencoder/train.py --loss cosine --epochs 3 --num_hidden_layers 4 --batch_size 32 --seed 42 --log_every 50
+[2026-12-03 09:42:53] 鈻?缁撴潫 1_biencoder_cosine : exit=0  鐢ㄦ椂 595s
+[2026-12-03 09:42:53] 鈻?寮€濮?2_biencoder_triplet : F:\Miniconda3\envs\hf\python.exe biencoder/train.py --loss triplet --epochs 3 --num_hidden_layers 4 --batch_size 32 --seed 42 --log_every 50
+[2026-12-03 09:51:33] 鈻?缁撴潫 2_biencoder_triplet : exit=0  鐢ㄦ椂 519s
+[2026-12-03 09:51:33] 鈻?寮€濮?3_crossencoder : F:\Miniconda3\envs\hf\python.exe crossencoder/train.py --epochs 3 --num_hidden_layers 4 --batch_size 32 --seed 42 --log_every 50
+[2026-12-03 10:01:18] 鈻?缁撴潫 3_crossencoder : exit=0  鐢ㄦ椂 586s
+[2026-12-03 10:01:18] 鈻?寮€濮?4_eval_biencoder_cosine : F:\Miniconda3\envs\hf\python.exe biencoder/evaluate.py --ckpt outputs/checkpoints/biencoder_cosine_best.pt
+[2026-12-03 10:02:51] 鈻?缁撴潫 4_eval_biencoder_cosine : exit=0  鐢ㄦ椂 93s
+[2026-12-03 10:02:51] 鈻?寮€濮?5_eval_biencoder_triplet : F:\Miniconda3\envs\hf\python.exe biencoder/evaluate.py --ckpt outputs/checkpoints/biencoder_triplet_best.pt
+[2026-12-03 10:04:23] 鈻?缁撴潫 5_eval_biencoder_triplet : exit=0  鐢ㄦ椂 92s
+[2026-12-03 10:04:23] 鈻?寮€濮?6_eval_crossencoder : F:\Miniconda3\envs\hf\python.exe crossencoder/evaluate.py --ckpt outputs/checkpoints/crossencoder_best.pt
+[2026-12-03 10:05:39] 鈻?缁撴潫 6_eval_crossencoder : exit=0  鐢ㄦ椂 76s
+[2026-12-03 10:05:39] 鈻?寮€濮?7_compare_methods : F:\Miniconda3\envs\hf\python.exe eval/compare_methods.py
+[2026-12-03 10:07:25] 鈻?缁撴潫 7_compare_methods : exit=0  鐢ㄦ椂 106s
+[2026-12-03 10:07:25] 鈻?寮€濮?8_eval_same_subset : F:\Miniconda3\envs\hf\python.exe eval/eval_same_subset.py --n_samples 500 --seed 42
+[2026-12-03 10:08:31] 鈻?缁撴潫 8_eval_same_subset : exit=0  鐢ㄦ椂 65s
+[2026-12-03 10:08:31] ================ 鍏ㄩ儴缁撴潫锛涘け璐ユ楠?  ================

@@ -1,0 +1,84 @@
+{
+  "method": "crossencoder",
+  "argv": [
+    "crossencoder/train.py",
+    "--epochs",
+    "3",
+    "--num_hidden_layers",
+    "4",
+    "--batch_size",
+    "32",
+    "--seed",
+    "42",
+    "--log_every",
+    "50"
+  ],
+  "args": {
+    "bert_path": "F:\\huggingface_cache\\models\\roberta",
+    "data_dir": "D:\\CK\\study\\八斗\\课程\\week8-文本匹配\\week8-文本匹配\\code2\\data\\lcqmc",
+    "num_hidden_layers": 4,
+    "epochs": 3,
+    "batch_size": 32,
+    "max_length": 128,
+    "lr": 2e-05,
+    "head_lr_mult": 5.0,
+    "warmup_ratio": 0.1,
+    "grad_accum": 1,
+    "balance_train": 0,
+    "tag": "",
+    "select_metric": "weighted_f1",
+    "seed": 42,
+    "log_every": 50
+  },
+  "env": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "time": "2026-12-03 10:01:18",
+    "torch": "2.14.1+cu126",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "transformers": "5.22.2"
+  },
+  "params": 45566210,
+  "log_every": 50,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.405563,
+      "epoch_time_s": 173.5,
+      "val_acc": 0.787207,
+      "val_f1_weighted": 0.786091,
+      "val_f1_pos": 0.801568,
+      "train_acc": 0.795233,
+      "lr": 1.481247532570075e-05
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.23361,
+      "epoch_time_s": 171.1,
+      "val_acc": 0.797092,
+      "val_f1_weighted": 0.796204,
+      "val_f1_pos": 0.809676,
+      "train_acc": 0.9056,
+      "lr": 7.406237662850375e-06
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.185897,
+      "epoch_time_s": 175.6,
+      "val_acc": 0.805499,
+      "val_f1_weighted": 0.804856,
+      "val_f1_pos": 0.816072,
+      "train_acc": 0.928133,
+      "lr": 0.0
+    }
+  ],
+  "total_elapsed_s": 521.5,
+  "finished": true,
+  "train_elapsed_s": 520.2,
+  "best_epoch": 3,
+  "best_select_metric": "weighted_f1",
+  "best_value": 0.8049,
+  "ckpt": "D:\\CK\\study\\八斗\\课程\\week8-文本匹配\\week8-文本匹配\\code2\\outputs\\checkpoints\\crossencoder_best.pt",
+  "peak_gpu_mb": 1447.6
+}
