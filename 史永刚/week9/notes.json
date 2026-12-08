@@ -1,0 +1,52 @@
+[
+  {
+    "title": "ReAct",
+    "content": "ReAct 是 Reasoning + Acting 的循环：模型先想一步，再调用工具拿观察，再把观察放回上下文继续想，直到能回答。关键不是提示词，而是 harness 负责的循环、工具 schema、轨迹记录和步数上限。",
+    "tags": ["agent", "循环", "工具", "推理"]
+  },
+  {
+    "title": "Function Calling",
+    "content": "Function Calling 把工具以 JSON Schema 交给模型，模型返回结构化的 tool_calls，宿主执行后再以 tool 消息回填。它和 ReAct 不冲突：ReAct 是循环范式，Function Calling 是一种动作表达方式。",
+    "tags": ["agent", "工具", "schema", "api"]
+  },
+  {
+    "title": "工具设计",
+    "content": "好工具的标准：名字动词化、描述说清边界、参数少而明确、失败有明确 error_type、返回长度可控。工具越多模型越容易选错，5 到 10 个是常见上限。",
+    "tags": ["agent", "工具", "工程"]
+  },
+  {
+    "title": "RAG",
+    "content": "RAG 是检索增强生成：先召回相关文档，再把片段放进上下文让模型回答。生产形态通常是 BM25 加向量召回，再加 CrossEncoder 精排，最后用阈值决定要不要回答。",
+    "tags": ["rag", "检索", "向量", "精排"]
+  },
+  {
+    "title": "BiEncoder 与 CrossEncoder",
+    "content": "BiEncoder 分别编码两句，向量可预计算，适合百万级召回；CrossEncoder 把两句拼起来过 BERT，精度更高但只能精排 Top-K。常见组合是 Bi 召回加 Cross 精排。",
+    "tags": ["匹配", "双塔", "精排", "bert"]
+  },
+  {
+    "title": "LoRA",
+    "content": "LoRA 冻结原权重，只训练低秩旁路 B·A，可训练参数通常小于 1%。训练完可以把 B·A 合并回原权重，推理零额外延迟；多任务时每个任务存一个几 MB 的 adapter。",
+    "tags": ["微调", "peft", "lora", "参数高效"]
+  },
+  {
+    "title": "BERT 微调",
+    "content": "文本分类或匹配上，BERT 微调通常只改池化方式和分类头。真正影响效果的是分层学习率、warmup、类别加权和阈值，而不是换更大的模型。",
+    "tags": ["bert", "微调", "分类", "匹配"]
+  },
+  {
+    "title": "事件抽取",
+    "content": "事件抽取输出事件类型、触发词和角色论元。常见做法是联合 BIO 序列标注（触发词按类型拆、论元跨类型共享），或者两段式流水线（先检测类型再做类型条件论元）。评测看 trigger、argument 和 event 三级 F1。",
+    "tags": ["抽取", "ner", "bio", "事件"]
+  },
+  {
+    "title": "数据泄漏",
+    "content": "训练集和验证集出现完全重复的样本会让指标虚高，靠词面匹配的模型尤其明显。做评测前先按句子去重，再做分层抽样，保证所有方法用同一批样本。",
+    "tags": ["评测", "数据", "泄漏", "去重"]
+  },
+  {
+    "title": "阈值校准",
+    "content": "分类或匹配模型输出的概率不是天然可用的决策阈值。要在验证集上搜一串阈值，按业务指标（比如 F1 正例或误推率）选点；换模型、换数据分布后必须重新标定。",
+    "tags": ["评测", "阈值", "校准", "指标"]
+  }
+]
