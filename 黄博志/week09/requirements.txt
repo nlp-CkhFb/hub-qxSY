@@ -1,0 +1,7 @@
+# Runtime
+openai==3.66.0
+mcp==2.3.0
+requests>=2.31.0
+
+# Tests / evaluation
+pytest>=8.0.0
