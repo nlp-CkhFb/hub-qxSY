@@ -1,0 +1,7 @@
+openai>=1.40.0
+requests>=2.31.0
+fastapi>=0.110.0
+uvicorn>=0.29.0
+mcp>=1.2.0,<2
+pydantic>=2.6.0
+# 注：本作业是计算器，无需联网截图/年报下载，playwright 与 pymupdf 不需要安装。

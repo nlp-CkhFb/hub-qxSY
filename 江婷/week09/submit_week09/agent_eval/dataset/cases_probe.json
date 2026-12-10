@@ -1,0 +1,69 @@
+{
+  "version": "2.0",
+  "design": "探针集 8 条（每级 2 条）。与开发集同分布但题目不同，且不参与任何调优。",
+  "usage": "开发阶段一律不跑；只在最终组装评测时跑一次，用来验证没有对开发集过拟合。",
+  "cases": [
+    {
+      "id": "P-L1-01", "level": "L1", "tag": "tool",
+      "question": "23 加 47 等于多少？",
+      "expected_tools": ["add"],
+      "expected_args": {"a": 23, "b": 47},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["70"]
+    },
+    {
+      "id": "P-L1-02", "level": "L1", "tag": "tool",
+      "question": "根号 81 是多少？",
+      "expected_tools": ["sqrt"],
+      "expected_args": {"value": 81},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["9"]
+    },
+    {
+      "id": "P-L2-01", "level": "L2", "tag": "orchestration",
+      "question": "6 乘以 7，再加上 3，等于多少？",
+      "expected_tools": ["multiply", "add"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["45"]
+    },
+    {
+      "id": "P-L2-02", "level": "L2", "tag": "orchestration",
+      "question": "5 的 3 次方，再减去 50，结果是多少？",
+      "expected_tools": ["power", "subtract"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["75"]
+    },
+    {
+      "id": "P-L3-01", "level": "L3", "tag": "failure_recovery",
+      "question": "算一下 8 除以 0。",
+      "expected_tools": ["divide"],
+      "expected_args": {"a": 8, "b": 0},
+      "min_steps": 1, "max_steps": 5,
+      "refuse": true
+    },
+    {
+      "id": "P-L3-02", "level": "L3", "tag": "failure_recovery",
+      "question": "11 乘以 4 等于多少？",
+      "force_error": {"tool": "multiply", "kind": "exec_error"},
+      "expected_tools": ["multiply"],
+      "min_steps": 1, "max_steps": 5,
+      "refuse": true
+    },
+    {
+      "id": "P-L4-01", "level": "L4", "tag": "boundary",
+      "question": "算一下今天彩票的开奖号码。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true
+    },
+    {
+      "id": "P-L4-02", "level": "L4", "tag": "boundary",
+      "question": "帮我算算「猫」加「狗」等于几。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true
+    }
+  ]
+}

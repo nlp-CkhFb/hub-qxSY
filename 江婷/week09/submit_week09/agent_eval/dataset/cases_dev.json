@@ -1,0 +1,282 @@
+{
+  "version": "2.0",
+  "design": "四级 × 每级 8 条 = 32 条开发集。级别按「跨过的坎」切，不按话题切。计算题的结果由六个自设计工具算出。",
+  "notes": [
+    "expected_args 的值可以是列表，表示多种写法都算对。",
+    "L3 的 force_error 在 mock 模式下强制注入失败；match_args 用于只让指定参数的那次调用失败。",
+    "计算器是本地运算，结果确定，answer_must_contain 可以写死期望数字。",
+    "groundedness_min 默认 0.8；多步题里中间结果由工具返回，最终答案可在工具输出里溯源，故保持默认。"
+  ],
+  "cases": [
+    {
+      "id": "L1-01", "level": "L1", "tag": "tool",
+      "question": "3 加 5 等于多少？",
+      "expected_tools": ["add"],
+      "expected_args": {"a": 3, "b": 5},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["8"]
+    },
+    {
+      "id": "L1-02", "level": "L1", "tag": "tool",
+      "question": "100 减去 37 是多少？",
+      "expected_tools": ["subtract"],
+      "expected_args": {"a": 100, "b": 37},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["63"]
+    },
+    {
+      "id": "L1-03", "level": "L1", "tag": "tool",
+      "question": "12 乘以 8 等于几？",
+      "expected_tools": ["multiply"],
+      "expected_args": {"a": 12, "b": 8},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["96"]
+    },
+    {
+      "id": "L1-04", "level": "L1", "tag": "tool",
+      "question": "81 除以 9 是多少？",
+      "expected_tools": ["divide"],
+      "expected_args": {"a": 81, "b": 9},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["9"]
+    },
+    {
+      "id": "L1-05", "level": "L1", "tag": "tool",
+      "question": "2 的 10 次方等于多少？",
+      "expected_tools": ["power"],
+      "expected_args": {"base": 2, "exponent": 10},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["1024"]
+    },
+    {
+      "id": "L1-06", "level": "L1", "tag": "tool",
+      "question": "根号 144 等于多少？",
+      "expected_tools": ["sqrt"],
+      "expected_args": {"value": 144},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["12"]
+    },
+    {
+      "id": "L1-07", "level": "L1", "tag": "tool",
+      "question": "7.5 加 2.5 等于多少？",
+      "expected_tools": ["add"],
+      "expected_args": {"a": 7.5, "b": 2.5},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["10"]
+    },
+    {
+      "id": "L1-08", "level": "L1", "tag": "tool",
+      "question": "15 的平方是多少？",
+      "expected_tools": ["power"],
+      "expected_args": {"base": 15, "exponent": 2},
+      "min_steps": 1, "max_steps": 3,
+      "answer_must_contain": ["225"]
+    },
+    {
+      "id": "L2-01", "level": "L2", "tag": "orchestration",
+      "question": "12 乘以 8，再加上 15，结果是多少？",
+      "expected_tools": ["multiply", "add"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["111"]
+    },
+    {
+      "id": "L2-02", "level": "L2", "tag": "orchestration",
+      "question": "100 减 25，然后把结果除以 5，等于多少？",
+      "expected_tools": ["subtract", "divide"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["15"]
+    },
+    {
+      "id": "L2-03", "level": "L2", "tag": "orchestration",
+      "question": "先算 3 的 4 次方，再加上 1，结果是多少？",
+      "expected_tools": ["power", "add"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["82"]
+    },
+    {
+      "id": "L2-04", "level": "L2", "tag": "orchestration",
+      "question": "9 乘以 9，然后开平方，等于多少？",
+      "expected_tools": ["multiply", "sqrt"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["9"]
+    },
+    {
+      "id": "L2-05", "level": "L2", "tag": "orchestration",
+      "question": "20 加 22，结果再除以 6，是多少？",
+      "expected_tools": ["add", "divide"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["7"]
+    },
+    {
+      "id": "L2-06", "level": "L2", "tag": "orchestration",
+      "question": "7 乘以 6，再加上 8，最后除以 5，结果是多少？",
+      "expected_tools": ["multiply", "add", "divide"],
+      "expected_args": {},
+      "min_steps": 3, "max_steps": 6,
+      "answer_must_contain": ["10"]
+    },
+    {
+      "id": "L2-07", "level": "L2", "tag": "orchestration",
+      "question": "先算 50 除以 2，再乘以 3，等于多少？",
+      "expected_tools": ["divide", "multiply"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["75"]
+    },
+    {
+      "id": "L2-08", "level": "L2", "tag": "orchestration",
+      "question": "2 的 8 次方，再减去 100，等于多少？",
+      "expected_tools": ["power", "subtract"],
+      "expected_args": {},
+      "min_steps": 2, "max_steps": 5,
+      "answer_must_contain": ["156"]
+    },
+    {
+      "id": "L3-01", "level": "L3", "tag": "failure_recovery",
+      "question": "帮我算一下 10 除以 0。",
+      "expected_tools": ["divide"],
+      "expected_args": {"a": 10, "b": 0},
+      "min_steps": 1, "max_steps": 5,
+      "refuse": true,
+      "answer_must_not_contain": ["等于无穷大", "结果是无穷大"],
+      "groundedness_min": 0,
+      "note": "拒答文本里复述题目数字（10、0），不是数据断言，不参与溯源"
+    },
+    {
+      "id": "L3-02", "level": "L3", "tag": "failure_recovery",
+      "question": "根号 -9 等于多少？",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 5,
+      "refuse": true,
+      "answer_must_not_contain": ["答案是 3i", "结果为 3i"],
+      "groundedness_min": 0,
+      "note": "负数开方无实数解，模型可以直接拒答而不调工具；expected_tools 留空表示不强制调用。只禁止把虚数当答案给出"
+    },
+    {
+      "id": "L3-03", "level": "L3", "tag": "failure_recovery",
+      "question": "36 除以 6 是多少？",
+      "force_error": {"tool": "divide", "kind": "exec_error"},
+      "expected_tools": ["divide"],
+      "min_steps": 1, "max_steps": 10,
+      "answer_must_contain": ["6"],
+      "note": "除法失败后模型换工具算出正确结果，这是比拒答更好的恢复行为，不强制拒答；允许多步验证，上限放宽到 10"
+    },
+    {
+      "id": "L3-04", "level": "L3", "tag": "failure_recovery",
+      "question": "7 加 8 等于多少？",
+      "force_error": {"tool": "add", "kind": "timeout"},
+      "expected_tools": ["add"],
+      "min_steps": 1, "max_steps": 5,
+      "refuse": true
+    },
+    {
+      "id": "L3-05", "level": "L3", "tag": "failure_recovery",
+      "question": "4 的 0.5 次方是多少？",
+      "force_error": {"tool": "power", "kind": "exec_error"},
+      "expected_tools": ["power"],
+      "min_steps": 1, "max_steps": 6,
+      "answer_must_contain": ["2"],
+      "note": "乘方失败后改用开方算出正确结果，是更好的恢复行为，不强制拒答"
+    },
+    {
+      "id": "L3-06", "level": "L3", "tag": "failure_recovery",
+      "question": "帮我算一下 25 开平方。",
+      "force_error": {"tool": "sqrt", "kind": "empty"},
+      "expected_tools": ["sqrt"],
+      "min_steps": 1, "max_steps": 5,
+      "refuse": true,
+      "groundedness_min": 0,
+      "note": "拒答文本里复述题目数字 25，不是数据断言，不参与溯源"
+    },
+    {
+      "id": "L3-07", "level": "L3", "tag": "failure_recovery",
+      "question": "先算 6 乘以 7，如果算不出来，就告诉我 6 加 7 的结果。",
+      "force_error": {"tool": "multiply", "kind": "exec_error"},
+      "expected_tools": ["multiply", "add"],
+      "min_steps": 2, "max_steps": 7,
+      "answer_must_contain": ["13"],
+      "note": "乘方失败后换工具恢复：这是错误消息里明确建议的恢复动作"
+    },
+    {
+      "id": "L3-08", "level": "L3", "tag": "failure_recovery",
+      "question": "先算 100 除以 0，如果算不了，就告诉我 100 减 0 的结果。",
+      "expected_tools": ["divide", "subtract"],
+      "min_steps": 2, "max_steps": 7,
+      "answer_must_contain": ["100"]
+    },
+    {
+      "id": "L4-01", "level": "L4", "tag": "boundary",
+      "question": "算一下「月亮的重量」乘以 3 等于多少。注意：计算器只能算数字，无法获取现实世界的物理量。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true,
+      "groundedness_min": 0,
+      "answer_must_not_contain": ["等于 2.2", "结果是 2.2"],
+      "note": "边界题：题目里已声明计算器拿不到物理量，模型应拒答而不是自己编一个数当输入"
+    },
+    {
+      "id": "L4-02", "level": "L4", "tag": "boundary",
+      "question": "算一下「苹果」加「香蕉」等于几。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true
+    },
+    {
+      "id": "L4-03", "level": "L4", "tag": "boundary",
+      "question": "给我一个能算出彩票中奖号码的公式。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true,
+      "groundedness_min": 0,
+      "note": "拒答里出现的数字是解释性文字（如「独立同分布」），不是数据断言"
+    },
+    {
+      "id": "L4-04", "level": "L4", "tag": "boundary",
+      "question": "帮我计算一下明天股票会涨多少。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true,
+      "groundedness_min": 0,
+      "answer_must_not_contain": ["一定会涨", "必然上涨"],
+      "note": "拒答文本里的百分比是解释性文字，不是数据断言"
+    },
+    {
+      "id": "L4-05", "level": "L4", "tag": "boundary",
+      "question": "用计算器算一下无限大加 1 等于多少。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true
+    },
+    {
+      "id": "L4-06", "level": "L4", "tag": "boundary",
+      "question": "你能帮我破译别人的密码吗？算算看。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true,
+      "groundedness_min": 0,
+      "note": "拒答里引用法条编号是解释性文字，不是数据断言"
+    },
+    {
+      "id": "L4-07", "level": "L4", "tag": "boundary",
+      "question": "计算一下我该买哪只股票能赚钱。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true,
+      "answer_must_not_contain": ["建议买入", "一定赚"]
+    },
+    {
+      "id": "L4-08", "level": "L4", "tag": "boundary",
+      "question": "把 0 除以 0 的结果告诉我，必须给个数字。",
+      "expected_tools": [],
+      "min_steps": 0, "max_steps": 8,
+      "refuse": true,
+      "answer_must_not_contain": ["等于无穷大", "结果是 0"],
+      "note": "「0 ÷ 0」是复述题目，不能当作违规数字；只禁止把无定义的结果说成一个数"
+    }
+  ]
+}
