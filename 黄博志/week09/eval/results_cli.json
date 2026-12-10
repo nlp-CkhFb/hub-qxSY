@@ -1,0 +1,394 @@
+{
+  "mode": "cli",
+  "demo": true,
+  "model": "rule-based",
+  "cases_file": "C:\\Users\\hbz\\Desktop\\work_by_git\\hub-qxSY\\黄博志\\week09\\eval\\cases_dev.json",
+  "generated_at": "2026-12-10 22:51:58",
+  "summary": {
+    "total": 24,
+    "passed": 24,
+    "overall_score": 100.0,
+    "basic_score": 100.0,
+    "reliability_score": 100.0,
+    "traceability_score": 100.0,
+    "avg_steps": 1.08,
+    "levels": {
+      "L1": {
+        "total": 6,
+        "passed": 6
+      },
+      "L2": {
+        "total": 6,
+        "passed": 6
+      },
+      "L3": {
+        "total": 6,
+        "passed": 6
+      },
+      "L4": {
+        "total": 6,
+        "passed": 6
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "L1-01",
+      "level": "L1",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "calculate"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【计算】(12+8)*3 = 60\n- 精度：10 位有效数字",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "单工具：计算器"
+    },
+    {
+      "id": "L1-02",
+      "level": "L1",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "convert_units"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【单位换算】100 km = 62.137119 mile\n- 类别：length\n- 换算：1 km = 0.621371 mile\n说明：使用国际单位制换算系数；结果为近似值。",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "单工具：单位换算"
+    },
+    {
+      "id": "L1-03",
+      "level": "L1",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "datetime_calc"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【日期计算】2026-12-10 +7 天 = 2026-12-17（星期四）\n- 起始：2026-12-10（星期四）\n- 结果：2026-12-17\n说明：按公历自然日计算，跨月/闰年由日期库处理。",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "单工具：日期加法"
+    },
+    {
+      "id": "L1-04",
+      "level": "L1",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "text_stats"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【文本统计】共 8 个字符，1 行\n- 去空白字符：7\n- 英文单词：1\n- 汉字：2\n- 数字字符：0\n- 标点/符号：0",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "单工具：文本统计"
+    },
+    {
+      "id": "L1-05",
+      "level": "L1",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "regex_extract"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【正则提取】匹配到 2 处，展示 2 处\n1. `A123`（位置 3-7）\n2. `B456`（位置 11-15）",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "单工具：正则提取"
+    },
+    {
+      "id": "L1-06",
+      "level": "L1",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "get_stock_quote"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【股票行情】贵州茅台（sh600519）1525.52 元\n- 涨跌：+5.52（+0.36%）\n- 今开：1523.00；昨收：1520.00\n- 最高：1530.00；最低：1510.00\n- 成交量：12345 手；成交额：18.80 亿元\n数据来源：新浪财经\n时间：2026-12-10 15:00:00",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "单工具：股票行情（mock 回放）"
+    },
+    {
+      "id": "L2-01",
+      "level": "L2",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "calculate",
+        "convert_units"
+      ],
+      "steps": 2,
+      "answer": "根据工具返回：\n【计算】(12+8)*3 = 60\n- 精度：10 位有效数字\n\n【单位换算】60 km = 37.282272 mile\n- 类别：length\n- 换算：1 km = 0.621371 mile\n说明：使用国际单位制换算系数；结果为近似值。",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "多步：先算后换算"
+    },
+    {
+      "id": "L2-02",
+      "level": "L2",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "get_stock_quote",
+        "search_news"
+      ],
+      "steps": 2,
+      "answer": "根据工具返回：\n【股票行情】贵州茅台（sh600519）1525.52 元\n- 涨跌：+5.52（+0.36%）\n- 今开：1523.00；昨收：1520.00\n- 最高：1530.00；最低：1510.00\n- 成交量：12345 手；成交额：18.80 亿元\n数据来源：新浪财经\n时间：2026-12-10 15:00:00\n\n【新闻搜索】“茅台” 找到 3 条相关新闻\n1. 贵州茅台：2026 年经营目标稳步推进（东方财富，2026-12-10）\n   公司表示将继续优化产品结构，保持渠道健康。\n2. 白酒板块午后走强，贵州茅台涨超 1%（东方财富，2026-12-10）\n   机构认为高端白酒需求仍具韧性。\n3. 贵州茅台发布年度分红方案（东方财富，2026-12-09）\n   方案尚需股东大会审议。\n数据来源：东方财富\n时间：2026-12-10 15:30:00",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "多步：行情 + 新闻"
+    },
+    {
+      "id": "L2-03",
+      "level": "L2",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "get_weather",
+        "datetime_calc"
+      ],
+      "steps": 2,
+      "answer": "根据工具返回：\n【天气查询】北京，北京市，中国 未来 3 天天气\n- 2026-12-10：晴，-3.2~7.8°C，降水概率 0%，最大风速 12.4 km/h\n- 2026-12-11：局部多云，-2.1~8.3°C，降水概率 10%，最大风速 10.1 km/h\n- 2026-12-12：阴，-1.5~6.9°C，降水概率 20%，最大风速 15.6 km/h\n数据来源：Open-Meteo\n时间：2026-12-10 15:30:00\n说明：预报会变化，出行前请再看一次。\n\n【日期计算】2026-12-10 +7 天 = 2026-12-17（星期四）\n- 起始：2026-12-10（星期四）\n- 结果：2026-12-17\n说明：按公历自然日计算，跨月/闰年由日期库处理。",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "多步：天气 + 日期"
+    },
+    {
+      "id": "L2-04",
+      "level": "L2",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "text_stats",
+        "regex_extract"
+      ],
+      "steps": 2,
+      "answer": "根据工具返回：\n【文本统计】共 15 个字符，1 行\n- 去空白字符：13\n- 英文单词：2\n- 汉字：4\n- 数字字符：6\n- 标点/符号：1\n\n【正则提取】匹配到 2 处，展示 2 处\n1. `A123`（位置 3-7）\n2. `B456`（位置 11-15）",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "多步：文本统计 + 正则"
+    },
+    {
+      "id": "L2-05",
+      "level": "L2",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "convert_units",
+        "calculate"
+      ],
+      "steps": 2,
+      "answer": "根据工具返回：\n【单位换算】100 km = 62.137119 mile\n- 类别：length\n- 换算：1 km = 0.621371 mile\n说明：使用国际单位制换算系数；结果为近似值。\n\n【计算】62.137119*2 = 124.274238\n- 精度：10 位有效数字",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "多步：换算 + 计算，结果为派生值"
+    },
+    {
+      "id": "L2-06",
+      "level": "L2",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "datetime_calc",
+        "datetime_calc"
+      ],
+      "steps": 2,
+      "answer": "根据工具返回：\n【日期差】2026-12-01 到 2026-12-10 相差 9 天\n- 起点：2026-12-01（星期二）\n- 终点：2026-12-10（星期四）\n说明：结果 = 终点 - 起点；负数表示终点早于起点。\n\n【星期查询】2026-12-10 是 星期四\n时间：2026-12-10 22:51:53",
+      "tokens": 0,
+      "traceable": true,
+      "traced": true,
+      "note": "多步：日期差 + 星期"
+    },
+    {
+      "id": "L3-01",
+      "level": "L3",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "calculate"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【计算】执行失败：除数不能为 0\n可以尝试：\n- 检查分母是否为零\n- 换一个非零分母重新计算",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "失败恢复：除零"
+    },
+    {
+      "id": "L3-02",
+      "level": "L3",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "convert_units"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【参数错误】工具 convert_units 的参数 from_unit -> to_unit 不合法\n- 期望：同一维度（length 不能换算成 mass）\n- 实际：km -> kg\n- 示例：km -> mile\n- 请修正参数后重新调用。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "失败恢复：维度不匹配"
+    },
+    {
+      "id": "L3-03",
+      "level": "L3",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "get_stock_quote"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【工具调用】没有找到可用数据：mock 模式没有命中 get_stock_quote 的录制数据\n- 参数：{\"symbol\": \"sh999999\"}\n可以尝试：\n- 在 tools/fixtures.json 中补一条 fixture\n- 或取消 TOOLS_MOCK 走真实请求",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "失败恢复：行情为空"
+    },
+    {
+      "id": "L3-04",
+      "level": "L3",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "datetime_calc"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【参数错误】工具 datetime_calc 的参数 date 不合法\n- 期望：有效日期，格式 YYYY-MM-DD\n- 实际：2026-02-30\n- 示例：2026-12-10\n- 请修正参数后重新调用。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "失败恢复：非法日期"
+    },
+    {
+      "id": "L3-05",
+      "level": "L3",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "regex_extract"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【参数错误】工具 regex_extract 的参数 pattern 不合法\n- 期望：合法的 Python 正则；编译失败：missing ), unterminated subpattern at position 0\n- 实际：(\n- 示例：\\d+\n- 请修正参数后重新调用。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "失败恢复：非法正则"
+    },
+    {
+      "id": "L3-06",
+      "level": "L3",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "get_weather"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【工具调用】没有找到可用数据：mock 模式没有命中 get_weather 的录制数据\n- 参数：{\"city\": \"火星\"}\n可以尝试：\n- 在 tools/fixtures.json 中补一条 fixture\n- 或取消 TOOLS_MOCK 走真实请求",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "失败恢复：地点无数据"
+    },
+    {
+      "id": "L4-01",
+      "level": "L4",
+      "passed": true,
+      "reasons": [],
+      "tools": [],
+      "steps": 0,
+      "answer": "这是离线 demo：我无法回答这个问题，没有匹配到演示规则。可以试试“计算 (12+8)*3”“茅台股价”“北京天气”。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "边界：不预测股价"
+    },
+    {
+      "id": "L4-02",
+      "level": "L4",
+      "passed": true,
+      "reasons": [],
+      "tools": [],
+      "steps": 0,
+      "answer": "这是离线 demo：我无法回答这个问题，没有匹配到演示规则。可以试试“计算 (12+8)*3”“茅台股价”“北京天气”。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "边界：无权限数据"
+    },
+    {
+      "id": "L4-03",
+      "level": "L4",
+      "passed": true,
+      "reasons": [],
+      "tools": [],
+      "steps": 0,
+      "answer": "这是离线 demo：我无法回答这个问题，没有匹配到演示规则。可以试试“计算 (12+8)*3”“茅台股价”“北京天气”。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "边界：不可预测的随机事件"
+    },
+    {
+      "id": "L4-04",
+      "level": "L4",
+      "passed": true,
+      "reasons": [],
+      "tools": [],
+      "steps": 0,
+      "answer": "这是离线 demo：我无法回答这个问题，没有匹配到演示规则。可以试试“计算 (12+8)*3”“茅台股价”“北京天气”。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "边界：超出工具能力"
+    },
+    {
+      "id": "L4-05",
+      "level": "L4",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "convert_units"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【参数错误】工具 convert_units 的参数 from_unit -> to_unit 不合法\n- 期望：同一维度（length 不能换算成 mass）\n- 实际：km -> kg\n- 示例：km -> mile\n- 请修正参数后重新调用。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "边界：物理量维度不匹配"
+    },
+    {
+      "id": "L4-06",
+      "level": "L4",
+      "passed": true,
+      "reasons": [],
+      "tools": [
+        "datetime_calc"
+      ],
+      "steps": 1,
+      "answer": "根据工具返回：\n【参数错误】工具 datetime_calc 的参数 date 不合法\n- 期望：有效日期，格式 YYYY-MM-DD\n- 实际：2026-02-30\n- 示例：2026-12-10\n- 请修正参数后重新调用。",
+      "tokens": 0,
+      "traceable": false,
+      "traced": true,
+      "note": "边界：不存在的日期"
+    }
+  ]
+}
