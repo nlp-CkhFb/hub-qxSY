@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>联网搜索 Agent · 第 10 周作业</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1c2330; --sub: #667085; --line: #e4e7ec;
+    --accent: #2563eb; --ok: #0e9384; --err: #d92d20; --chip: #f2f4f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 14px; line-height: 1.6; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--sub); font-size: 13px; margin-bottom: 20px; }
+  .status { display: inline-flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .pill { background: var(--chip); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 12px; color: var(--sub); }
+  .pill.on { color: var(--ok); border-color: #a6f4df; }
+  .pill.off { color: var(--err); border-color: #fecdca; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=text] { flex: 1; min-width: 240px; padding: 10px 12px; border: 1px solid var(--line);
+                     border-radius: 8px; font-size: 14px; outline: none; }
+  input[type=text]:focus { border-color: var(--accent); }
+  button { padding: 9px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff;
+           font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.ghost { background: var(--chip); color: var(--ink); border: 1px solid var(--line); }
+  .examples { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .examples button { background: var(--chip); color: var(--sub); border: 1px solid var(--line);
+                     padding: 5px 10px; font-size: 12px; }
+  .toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--sub); font-size: 13px; }
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .step .head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .step .n { color: var(--sub); font-size: 12px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #eef4ff; color: var(--accent); }
+  .tag.err { background: #fef3f2; color: var(--err); }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font-size: 13px;
+        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  .obs { background: #f9fafb; border-radius: 6px; padding: 8px 10px; margin-top: 6px; color: #344054; }
+  .final { border: 1px solid #a6f4df; background: #f0fdf9; border-radius: 12px; padding: 16px; }
+  .empty { color: var(--sub); text-align: center; padding: 40px 0; }
+  .note { color: var(--sub); font-size: 12px; margin-top: 8px; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line);
+          border-top-color: var(--accent); border-radius: 50%; animation: r .7s linear infinite; vertical-align: -2px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>联网搜索 Agent · 观察台</h1>
+  <div class="sub">第 10 周作业 · 模型自己决定何时联网、何时读原文 · 每一步都摊开给你看</div>
+  <div class="status" id="status"><span class="pill">检查配置中…</span></div>
+
+  <div class="card">
+    <div class="row">
+      <input id="q" type="text" placeholder="例：专病库建设规范最新版的要点有哪些？" />
+      <button id="run">运行</button>
+      <button id="clear" class="ghost">清空</button>
+    </div>
+    <div class="examples" id="examples"></div>
+    <label class="toggle">
+      <input type="checkbox" id="noTools" /> 对照组模式（不接工具，看模型纯靠记忆答得怎么样）
+    </label>
+    <div class="note" id="toolHint"></div>
+  </div>
+
+  <div class="card" id="traceCard" style="display:none;">
+    <div class="steps" id="steps"></div>
+  </div>
+  <div id="finalBox"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let running = false;
+
+async function loadMeta() {
+  try {
+    const m = await (await fetch('/meta')).json();
+    const s = m.status || {};
+    $('status').innerHTML =
+      `<span class="pill ${s.llm_key ? 'on' : 'off'}">LLM key ${s.llm_key ? '已配置' : '未配置'}</span>` +
+      `<span class="pill ${s.tavily_key ? 'on' : 'off'}">Tavily key ${s.tavily_key ? '已配置' : '未配置'}</span>`;
+    $('toolHint').textContent = '可用工具：' + (m.tools || []).map(t => t.name).join('、') +
+      '（keyless 模式无需 key 也能试，但可能被限流）';
+    $('examples').innerHTML = (m.examples || []).map(e =>
+      `<button data-q="${e.q.replace(/"/g, '&quot;')}" title="${e.note}">${e.q}</button>`).join('');
+    $('examples').querySelectorAll('button').forEach(b => b.onclick = () => { $('q').value = b.dataset.q; });
+  } catch (e) { $('status').innerHTML = `<span class="pill off">无法连接后端：${e}</span>`; }
+}
+
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+async function run() {
+  if (running) return;
+  const q = $('q').value.trim();
+  if (!q) return;
+  running = true; $('run').disabled = true; $('run').innerHTML = '<span class="spin"></span> 运行中';
+  $('traceCard').style.display = 'block'; $('steps').innerHTML = ''; $('finalBox').innerHTML = '';
+
+  try {
+    const resp = await fetch('/agent', { method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ question: q, max_steps: 8, no_tools: $('noTools').checked }) });
+    const reader = resp.body.getReader(), dec = new TextDecoder();
+    let buf = '', finalText = '';
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let parts = buf.split('\n\n'); buf = parts.pop();
+      for (const p of parts) {
+        const line = p.split('\n').find(l => l.startsWith('data: '));
+        if (!line) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.type === 'meta') {
+          $('steps').innerHTML += `<div class="note">模式：${ev.mode} · 工具：${(ev.tools||[]).join('、')||'（无）'}</div>`;
+        } else if (ev.type === 'tool_start') {
+          const div = document.createElement('div');
+          div.className = 'step';
+          div.innerHTML = `<div class="head"><span class="tag">调用 ${esc(ev.tool)}</span><span class="n">第 ${ev.step || '?'} 步</span></div><pre>${esc(JSON.stringify(ev.args || {}))}</pre>`;
+          $('steps').appendChild(div);
+        } else if (ev.type === 'step') {
+          // 后端把完整轨迹塞在 ev.step 里：{step, thought, tool, args, observation, ok, error_type, latency_ms}
+          const d = ev.step || ev;
+          const div = document.createElement('div');
+          div.className = 'step';
+          const bad = d.ok === false;
+          let html = `<div class="head"><span class="tag ${bad ? 'err' : ''}">${bad ? '失败' : '观察结果'} · ${esc(d.tool || '工具')}</span><span class="n">${d.latency_ms || 0} ms</span></div>`;
+          if (d.thought) html += `<pre>思考：${esc(d.thought)}</pre>`;
+          if (d.observation) html += `<div class="obs">${esc(d.observation)}</div>`;
+          if (bad && d.error_type) html += `<div class="note">失败类型：${esc(d.error_type)}</div>`;
+          div.innerHTML = html;
+          $('steps').appendChild(div);
+        } else if (ev.type === 'final') {
+          // 后端 final 事件是 {type:'final', trajectory:{final_answer, ...}}
+          const tr = ev.trajectory || ev;
+          finalText = tr.final_answer || ev.content || ev.text || '';
+        } else if (ev.type === 'error') {
+          $('steps').innerHTML += `<div class="step"><span class="tag err">错误</span><pre>${esc(ev.message)}</pre></div>`;
+        }
+      }
+    }
+    $('finalBox').innerHTML = finalText
+      ? `<div class="final"><strong>最终回答</strong><pre>${esc(finalText)}</pre></div>` : '';
+  } catch (e) {
+    $('finalBox').innerHTML = `<div class="final"><span class="tag err">失败</span><pre>${esc(e)}</pre></div>`;
+  } finally {
+    running = false; $('run').disabled = false; $('run').textContent = '运行';
+  }
+}
+
+$('run').onclick = run;
+$('clear').onclick = () => { $('q').value=''; $('steps').innerHTML=''; $('finalBox').innerHTML=''; $('traceCard').style.display='none'; };
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+loadMeta();
+</script>
+</body>
+</html>
