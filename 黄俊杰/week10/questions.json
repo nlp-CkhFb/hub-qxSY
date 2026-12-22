@@ -1,0 +1,7 @@
+[
+  {"id": "q1", "question": "DeepSeek 是什么公司？", "tools": ["web_search", "fetch_url"], "answer_contains": "DeepSeek"},
+  {"id": "q2", "question": "DeepSeek V3 是哪家公司发布的？", "tools": ["web_search", "fetch_url"], "answer_contains": "DeepSeek"},
+  {"id": "q3", "question": "计算 (12.5 + 7.5) * 3", "tools": ["calculator"], "answer_contains": "60"},
+  {"id": "q4", "question": "今天几号？", "tools": ["get_datetime"], "answer_contains": "2026"},
+  {"id": "q5", "question": "2026年春节是几月几号？", "tools": ["web_search", "fetch_url"], "answer_contains": ""}
+]

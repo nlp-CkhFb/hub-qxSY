@@ -1,0 +1,93 @@
+[
+  {
+    "id": "q1",
+    "question": "DeepSeek 是什么公司？",
+    "used_tools": [
+      "web_search",
+      "fetch_url"
+    ],
+    "expected_tools": [
+      "web_search",
+      "fetch_url"
+    ],
+    "tools_ok": true,
+    "answer_ok": true,
+    "passed": true,
+    "steps": 2,
+    "errors": 0,
+    "sec": 1.07,
+    "answer": "搜索结果：\n1. DeepSeek | Into the Unknown\n   https://www.deepseek.com/\n   DeepSeek is an AI research company focused on building world-leading general artificial intelligence. We develop and open-source …\n"
+  },
+  {
+    "id": "q2",
+    "question": "DeepSeek V3 是哪家公司发布的？",
+    "used_tools": [
+      "web_search",
+      "fetch_url"
+    ],
+    "expected_tools": [
+      "web_search",
+      "fetch_url"
+    ],
+    "tools_ok": true,
+    "answer_ok": true,
+    "passed": true,
+    "steps": 2,
+    "errors": 0,
+    "sec": 1.05,
+    "answer": "搜索结果：\n1. DeepSeek | Into the Unknown\n   https://www.deepseek.com/\n   DeepSeek is an AI research company focused on building world-leading general artificial intelligence. We develop and open-source …阅"
+  },
+  {
+    "id": "q3",
+    "question": "计算 (12.5 + 7.5) * 3",
+    "used_tools": [
+      "calculator"
+    ],
+    "expected_tools": [
+      "calculator"
+    ],
+    "tools_ok": true,
+    "answer_ok": true,
+    "passed": true,
+    "steps": 1,
+    "errors": 0,
+    "sec": 0.0,
+    "answer": "结果：60"
+  },
+  {
+    "id": "q4",
+    "question": "今天几号？",
+    "used_tools": [
+      "get_datetime"
+    ],
+    "expected_tools": [
+      "get_datetime"
+    ],
+    "tools_ok": true,
+    "answer_ok": true,
+    "passed": true,
+    "steps": 1,
+    "errors": 0,
+    "sec": 0.0,
+    "answer": "结果：2026-12-18 02:02:53 星期五（Asia/Shanghai）"
+  },
+  {
+    "id": "q5",
+    "question": "2026年春节是几月几号？",
+    "used_tools": [
+      "web_search",
+      "fetch_url"
+    ],
+    "expected_tools": [
+      "web_search",
+      "fetch_url"
+    ],
+    "tools_ok": true,
+    "answer_ok": true,
+    "passed": true,
+    "steps": 2,
+    "errors": 0,
+    "sec": 3.53,
+    "answer": "搜索结果：\n1. 2026 - Wikipedia\n   https://en.wikipedia.org/wiki/2026\n   November 12 – 17 – A series of high profile technology outages and failures including the 2026 Microsoft outage, the 2026 FAA …阅读更多\n2"
+  }
+]
