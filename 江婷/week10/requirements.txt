@@ -1,0 +1,11 @@
+# 第 10 周作业 · 联网搜索 Agent 运行依赖（精简，只留主线真正用到的）
+openai>=1.40.0              # OpenAI 兼容 LLM 客户端
+requests>=2.31.0            # Tavily HTTP 调用
+fastapi>=0.110.0            # 网页观察台（可选）
+uvicorn>=0.29.0             # 网页观察台（可选）
+pydantic>=2.6.0             # FastAPI 请求模型
+mcp>=1.2.0,<2               # MCP 接法：老师代码是 v1 FastMCP API，2.x 会报模块找不到
+
+# 说明：年报知识层依赖（faiss / sentence-transformers / jieba / pymupdf / chromadb 等）
+# 与本题无关，已随原课件移入 _unused_原课件/，不需要安装。
+# Tavily 用 HTTP 直连，无需 tavily-python SDK。
