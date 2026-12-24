@@ -1,0 +1,281 @@
+{
+  "question": "提交前自检",
+  "mode": "function_call",
+  "steps": [
+    {
+      "step": 1,
+      "thought": "",
+      "tool": "list_files",
+      "args": {
+        "path": "黄俊杰/week11"
+      },
+      "observation": "黄俊杰/week11/common/__init__.py\t2\n黄俊杰/week11/common/llm_client.py\t5795\n黄俊杰/week11/common/trajectory.py\t2981\n黄俊杰/week11/harness/__init__.py\t2\n黄俊杰/week11/harness/context.py\t25400\n黄俊杰/week11/harness/react.py\t11926\n黄俊杰/week11/main.py\t3376\n黄俊杰/week11/outputs/demo.json\t11706\n黄俊杰/week11/README.md\t2055\n黄俊杰/week11/skills/registry.py\t5839\n黄俊杰/week11/skills/weekly_homework/SKILL.md\t1363\n黄俊杰/week11/tools/provider.py\t3539",
+      "ok": true,
+      "error_type": null,
+      "latency_ms": 2,
+      "tokens": {}
+    },
+    {
+      "step": 2,
+      "thought": "",
+      "tool": "read_file",
+      "args": {
+        "path": "黄俊杰/week11/README.md"
+      },
+      "observation": "# week11 作业：weekly_homework skill + 课程 harness\n\n- 技能：`skills/weekly_homework/SKILL.md`\n  - frontmatter：`description` / `when_to_use` / `triggers`\n  - 正文：提交前自检步骤、输出格式、红线、验收\n- harness 骨架：课程 week11 `code` 的\n  - `harness/react.py`：ReAct 主循环、上下文管理、工具调用、轨迹\n  - `harness/context.py`：预算与消息组装\n  - `skills/registry.py`：技能索引、triggers 匹配、正文加载\n- 本作业补充：\n  - `tools/provider.py`：`list_files` / `read_file` / `git_status` 三个工具\n  - `main.py`：加载技能、注入正文、调用 `run_agent`\n  - `common/llm_client.py`：OpenAI 兼容接口 + 离线 mock（课程原版依赖 openai SDK）\n  - `common/trajectory.py`：课程轨迹格式\n  - `outputs/demo.json`：一次加载/执行轨迹\n\n## 运行\n\n```bash\n# 无 key：mock 后端，执行真实工具\npython main.py --target 黄俊杰/week11 \"提交前自检\"\npython main.py --target 黄俊杰/week11 \"提交前自检\" --save outputs/demo.json\n\n# 真实模型：需要 LLM_API_KEY\nset LLM_API_KEY=sk-xxxx\nset LLM_BASE_URL=https://api.deepseek.com\nset LLM_MODEL=deepseek-chat\npython main.py --backend api --target 黄俊杰/week11 \"提交前自检\"\n```\n\n## 技能加载与执行\n\n1. `skills/registry.py` 扫描 `skills/`，`index_block()` 生成技能索引。\n2. 问题 `\"提交前自检\"` 命中 `weekly_homework` 的 triggers。\n3. `main.py` 取正文，拼入 system prompt。\n4. `harness/react.py` 调 `run_agent`，模型按技能选择工具。\n5. 工具结果回填，最终输出自检。\n\n本机无 `LLM_API_KEY`，`--backend mock` 依次执行：\n\n1. `list_files {\"path\": \"黄俊杰/week11\"}`\n2. `read_file {\"path\": \"黄俊杰/week11/README.md\"}`\n3. `git_status {}`\n\n输出见 `outputs/demo.json`。\n\n## 文件\n\n- `main.py`：入口\n- `harness/`：课程 react/context\n- `skills/`：课程 registry + 自制 weekly_homework\n- `tools/provider.py`：3 个自检工具\n- `common/`：llm_client / trajectory\n- `outputs/demo.json`：轨迹\n",
+      "ok": true,
+      "error_type": null,
+      "latency_ms": 1,
+      "tokens": {}
+    },
+    {
+      "step": 3,
+      "thought": "",
+      "tool": "git_status",
+      "args": {},
+      "observation": "branch: week11\nstatus:\n(clean)",
+      "ok": true,
+      "error_type": null,
+      "latency_ms": 193,
+      "tokens": {}
+    }
+  ],
+  "final_answer": "week11 自检\n- 目录：黄俊杰/week11\n- 文件：12 个\n- README：标题=True; 工具/方法=True; 运行=True; 结果=True; 文件=True\n- 结果文件：有\n- git：branch=week11；clean\n- 待处理：运行命令和数字一致性需人工确认",
+  "total_ms": 200,
+  "total_tokens": {},
+  "step_count": 3,
+  "error_count": 0,
+  "ledger": {
+    "blocks": [
+      {
+        "name": "system",
+        "tokens": 346,
+        "detail": ""
+      },
+      {
+        "name": "tools",
+        "tokens": 217,
+        "detail": ""
+      },
+      {
+        "name": "skills",
+        "tokens": 63,
+        "detail": ""
+      },
+      {
+        "name": "memory",
+        "tokens": 0,
+        "detail": ""
+      },
+      {
+        "name": "history",
+        "tokens": 778,
+        "detail": "7 条（压前 778 tokens）"
+      }
+    ],
+    "total": 1404,
+    "budget": 64000,
+    "ratio": 0.0219,
+    "strategy": "none",
+    "compacted": false,
+    "actions": [],
+    "exact_counter": false
+  },
+  "context_rounds": [
+    {
+      "blocks": [
+        {
+          "name": "system",
+          "tokens": 346,
+          "detail": ""
+        },
+        {
+          "name": "tools",
+          "tokens": 217,
+          "detail": ""
+        },
+        {
+          "name": "skills",
+          "tokens": 63,
+          "detail": ""
+        },
+        {
+          "name": "memory",
+          "tokens": 0,
+          "detail": ""
+        },
+        {
+          "name": "history",
+          "tokens": 3,
+          "detail": "1 条（压前 3 tokens）"
+        }
+      ],
+      "total": 629,
+      "budget": 64000,
+      "ratio": 0.0098,
+      "strategy": "none",
+      "compacted": false,
+      "actions": [],
+      "exact_counter": false
+    },
+    {
+      "blocks": [
+        {
+          "name": "system",
+          "tokens": 346,
+          "detail": ""
+        },
+        {
+          "name": "tools",
+          "tokens": 217,
+          "detail": ""
+        },
+        {
+          "name": "skills",
+          "tokens": 63,
+          "detail": ""
+        },
+        {
+          "name": "memory",
+          "tokens": 0,
+          "detail": ""
+        },
+        {
+          "name": "history",
+          "tokens": 159,
+          "detail": "3 条（压前 159 tokens）"
+        }
+      ],
+      "total": 785,
+      "budget": 64000,
+      "ratio": 0.0123,
+      "strategy": "none",
+      "compacted": false,
+      "actions": [],
+      "exact_counter": false
+    },
+    {
+      "blocks": [
+        {
+          "name": "system",
+          "tokens": 346,
+          "detail": ""
+        },
+        {
+          "name": "tools",
+          "tokens": 217,
+          "detail": ""
+        },
+        {
+          "name": "skills",
+          "tokens": 63,
+          "detail": ""
+        },
+        {
+          "name": "memory",
+          "tokens": 0,
+          "detail": ""
+        },
+        {
+          "name": "history",
+          "tokens": 768,
+          "detail": "5 条（压前 768 tokens）"
+        }
+      ],
+      "total": 1394,
+      "budget": 64000,
+      "ratio": 0.0218,
+      "strategy": "none",
+      "compacted": false,
+      "actions": [],
+      "exact_counter": false
+    },
+    {
+      "blocks": [
+        {
+          "name": "system",
+          "tokens": 346,
+          "detail": ""
+        },
+        {
+          "name": "tools",
+          "tokens": 217,
+          "detail": ""
+        },
+        {
+          "name": "skills",
+          "tokens": 63,
+          "detail": ""
+        },
+        {
+          "name": "memory",
+          "tokens": 0,
+          "detail": ""
+        },
+        {
+          "name": "history",
+          "tokens": 778,
+          "detail": "7 条（压前 778 tokens）"
+        }
+      ],
+      "total": 1404,
+      "budget": 64000,
+      "ratio": 0.0219,
+      "strategy": "none",
+      "compacted": false,
+      "actions": [],
+      "exact_counter": false
+    }
+  ],
+  "turns": [
+    {
+      "role": "user",
+      "content": "提交前自检",
+      "kind": "chat",
+      "tool_name": ""
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "kind": "chat",
+      "tool_name": ""
+    },
+    {
+      "role": "tool",
+      "content": "黄俊杰/week11/common/__init__.py\t2\n黄俊杰/week11/common/llm_client.py\t5795\n黄俊杰/week11/common/trajectory.py\t2981\n黄俊杰/week11/harness/__init__.py\t2\n黄俊杰/week11/harness/context.py\t25400\n黄俊杰/week11/harness/react.py\t11926\n黄俊杰/week11/main.py\t3376\n黄俊杰/week11/outputs/demo.json\t11706\n黄俊杰/week11/README.md\t2055\n黄俊杰/week11/skills/registry.py\t5839\n黄俊杰/week11/skills/weekly_homework/SKILL.md\t1363\n黄俊杰/week11/tools/provider.py\t3539",
+      "kind": "tool_result",
+      "tool_name": "list_files"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "kind": "chat",
+      "tool_name": ""
+    },
+    {
+      "role": "tool",
+      "content": "# week11 作业：weekly_homework skill + 课程 harness\n\n- 技能：`skills/weekly_homework/SKILL.md`\n  - frontmatter：`description` / `when_to_use` / `triggers`\n  - 正文：提交前自检步骤、输出格式、红线、验收\n- harness 骨架：课程 week11 `code` 的\n  - `harness/react.py`：ReAct 主循环、上下文管理、工具调用、轨迹\n  - `harness/context.py`：预算与消息组装\n  - `skills/registry.py`：技能索引、triggers 匹配、正文加载\n- 本作业补充：\n  - `tools/provider.py`：`list_files` / `read_file` / `git_status` 三个工具\n  - `main.py`：加载技能、注入正文、调用 `run_agent`\n  - `common/llm_client.py`：OpenAI 兼容接口 + 离线 mock（课程原版依赖 openai SDK）\n  - `common/trajectory.py`：课程轨迹格式\n  - `outputs/demo.json`：一次加载/执行轨迹\n\n## 运行\n\n```bash\n# 无 key：mock 后端，执行真实工具\npython main.py --target 黄俊杰/week11 \"提交前自检\"\npython main.py --target 黄俊杰/week11 \"提交前自检\" --save outputs/demo.json\n\n# 真实模型：需要 LLM_API_KEY\nset LLM_API_KEY=sk-xxxx\nset LLM_BASE_URL=https://api.deepseek.com\nset LLM_MODEL=deepseek-chat\npython main.py --backend api --target 黄俊杰/week11 \"提交前自检\"\n```\n\n## 技能加载与执行\n\n1. `skills/registry.py` 扫描 `skills/`，`index_block()` 生成技能索引。\n2. 问题 `\"提交前自检\"` 命中 `weekly_homework` 的 triggers。\n3. `main.py` 取正文，拼入 system prompt。\n4. `harness/react.py` 调 `run_agent`，模型按技能选择工具。\n5. 工具结果回填，最终输出自检。\n\n本机无 `LLM_API_KEY`，`--backend mock` 依次执行：\n\n1. `list_files {\"path\": \"黄俊杰/week11\"}`\n2. `read_file {\"path\": \"黄俊杰/week11/README.md\"}`\n3. `git_status {}`\n\n输出见 `outputs/demo.json`。\n\n## 文件\n\n- `main.py`：入口\n- `harness/`：课程 react/context\n- `skills/`：课程 registry + 自制 weekly_homework\n- `tools/provider.py`：3 个自检工具\n- `common/`：llm_client / trajectory\n- `outputs/demo.json`：轨迹\n",
+      "kind": "tool_result",
+      "tool_name": "read_file"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "kind": "chat",
+      "tool_name": ""
+    },
+    {
+      "role": "tool",
+      "content": "branch: week11\nstatus:\n(clean)",
+      "kind": "tool_result",
+      "tool_name": "git_status"
+    },
+    {
+      "role": "assistant",
+      "content": "week11 自检\n- 目录：黄俊杰/week11\n- 文件：12 个\n- README：标题=True; 工具/方法=True; 运行=True; 结果=True; 文件=True\n- 结果文件：有\n- git：branch=week11；clean\n- 待处理：运行命令和数字一致性需人工确认",
+      "kind": "chat",
+      "tool_name": ""
+    }
+  ],
+  "skill": "weekly_homework"
+}
