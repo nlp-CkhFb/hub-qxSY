@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "period": "month",
+    "days": 30,
+    "today": "2026-12-25",
+    "count": 0,
+    "date_basis": "混合：猎聘详情页 datePosted + BOSS 搜索索引日期",
+    "generated_at": "2026-12-25T00:16:24"
+  },
+  "jobs": [],
+  "candidate_count": 0
+}
