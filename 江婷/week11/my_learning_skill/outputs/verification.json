@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "timestamp": "2026-12-24T09:31:52",
+  "question": "继续学习",
+  "counter": "估算计数",
+  "hit_skills": [
+    "local_learning_sop"
+  ],
+  "references": [
+    "local_state.md"
+  ],
+  "progress_decision": "补题：检查题未答，仍停在当前节",
+  "unanswered_questions": [
+    "N-gram 为什么需要平滑？举例说明未登录词会怎样影响概率估计。",
+    "用一句话说清「传统语言模型」与「神经网络语言模型」在输入表示上的差别。"
+  ],
+  "token_ledger": {
+    "index_tokens": 86,
+    "body_tokens": 988,
+    "ref_tokens": {
+      "local_state.md": 748
+    },
+    "state_tokens": 308,
+    "loaded_tokens": 2130,
+    "full_all_tokens": 5515,
+    "saved_pct": 61.4
+  },
+  "planned_steps": [
+    "读本地真相源 + 判进度",
+    "按路径地图定位下一节",
+    "组织讲解",
+    "结尾闭环",
+    "写回本地 + 刷新视图"
+  ],
+  "mode": "离线动作规划",
+  "answer_or_plan": "读本地真相源 + 判进度\n按路径地图定位下一节\n组织讲解\n结尾闭环\n写回本地 + 刷新视图",
+  "saved_to": null,
+  "llm_error": null
+}
