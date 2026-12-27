@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.env
+*.gguf
+*.safetensors
+*.pt
+*.bin
+eval/outputs/
+hub-qxSY/
+.DS_Store
