@@ -1,0 +1,29 @@
+{
+  "pcap": "skills\\modbus-tcp-analysis\\tests\\test-modbus.pcap",
+  "client_ip": "198.51.100.20",
+  "server_ip": "192.0.2.10",
+  "port": 502,
+  "transactions": {
+    "1": {
+      "status": "normal",
+      "unit_id": 1,
+      "function_code": 3
+    },
+    "2": {
+      "status": "normal",
+      "unit_id": 1,
+      "function_code": 3
+    },
+    "3": {
+      "status": "exception",
+      "unit_id": 1,
+      "function_code": 3,
+      "exception_code": 2
+    },
+    "4": {
+      "status": "timeout",
+      "unit_id": 1,
+      "function_code": 4
+    }
+  }
+}
