@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本地一拖二异步 Subagent 工作台</title>
+<style>
+:root {
+  --bg: #0E1117;
+  --panel: #161B22;
+  --card: #1E242E;
+  --card-hover: #252C38;
+  --border: #2D3543;
+  --text: #E6EDF3;
+  --text-sub: #8B949E;
+  --accent: #3B82F6;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --sub1: #A855F7;
+  --sub1-soft: rgba(168, 85, 247, 0.14);
+  --sub2: #14B8A6;
+  --sub2-soft: rgba(20, 184, 166, 0.14);
+  --ok: #22C55E;
+  --ok-soft: rgba(34, 197, 94, 0.14);
+  --warn: #F59E0B;
+  --err: #EF4444;
+  --err-soft: rgba(239, 68, 68, 0.14);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.6;
+}
+.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* 顶栏 */
+.header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+.pill-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--card); color: var(--text-sub);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-sub); }
+.pill-status.ok { border-color: rgba(34,197,94,0.4); color: var(--ok); background: var(--ok-soft); }
+.pill-status.ok .dot { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.pill-status.err { border-color: rgba(239,68,68,0.4); color: var(--err); background: var(--err-soft); }
+.pill-status.err .dot { background: var(--err); }
+
+.header-controls { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 280px; }
+.dir-label { font-size: 12px; color: var(--text-sub); white-space: nowrap; }
+#targetDirInput {
+  flex: 1; max-width: 380px; height: 32px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; outline: none;
+}
+#targetDirInput:focus { border-color: var(--accent); }
+.btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--card-hover); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.1); background: var(--accent); }
+
+/* 主体双栏 */
+.workspace {
+  display: grid; grid-template-columns: 1fr 1.08fr; flex: 1; min-height: 0;
+}
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+}
+
+.pane {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+}
+.pane-left { border-right: 1px solid var(--border); }
+.pane-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 600; color: var(--text-sub);
+}
+
+/* 对话流 */
+.presets {
+  display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto;
+  border-bottom: 1px solid var(--border); background: rgba(22,27,34,0.6); flex-shrink: 0;
+}
+.preset-chip {
+  flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text-sub);
+  cursor: pointer; white-space: nowrap;
+}
+.preset-chip:hover { border-color: var(--accent); color: var(--text); }
+
+.chat-scroll {
+  flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px;
+}
+.msg { display: flex; flex-direction: column; gap: 4px; max-width: 92%; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.assistant { align-self: flex-start; align-items: flex-start; width: 100%; max-width: 100%; }
+.msg-meta { font-size: 11.5px; color: var(--text-sub); display: flex; align-items: center; gap: 8px; }
+.bubble {
+  padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); word-break: break-word;
+}
+.msg.user .bubble {
+  background: var(--accent-soft); border-color: rgba(59,130,246,0.4);
+}
+.msg.assistant .bubble { width: 100%; background: var(--panel); }
+
+.bubble h1, .bubble h2, .bubble h3 { margin: 8px 0 4px; font-size: 14.5px; color: #fff; }
+.bubble p { margin: 4px 0; }
+.bubble ul, .bubble ol { margin: 4px 0; padding-left: 20px; }
+.bubble code {
+  background: #0B0E14; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12.5px; color: #93C5FD;
+}
+.bubble pre {
+  background: #0B0E14; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+  overflow-x: auto; font-family: Consolas, monospace; font-size: 12px;
+}
+
+.run-footer {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border);
+  font-size: 12px; color: var(--text-sub);
+}
+.trace-link {
+  border: 1px solid var(--border); background: var(--card); color: var(--accent);
+  border-radius: 6px; padding: 2px 8px; font-size: 11.5px; cursor: pointer;
+}
+.trace-link.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.composer {
+  display: flex; gap: 8px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--border);
+  align-items: flex-end; flex-shrink: 0;
+}
+#queryInput {
+  flex: 1; min-height: 42px; max-height: 120px; resize: vertical;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  padding: 9px 12px; font-family: inherit; font-size: 13.5px; outline: none;
+}
+#queryInput:focus { border-color: var(--accent); }
+
+/* 右栏：并发泳道 + 轨迹流 */
+.lanes {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(22,27,34,0.6); flex-shrink: 0;
+}
+.lane-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.lane-card.main.running { border-color: var(--accent); background: var(--accent-soft); }
+.lane-card.sub1.running { border-color: var(--sub1); background: var(--sub1-soft); }
+.lane-card.sub2.running { border-color: var(--sub2); background: var(--sub2-soft); }
+.lane-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.lane-name { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane-badge {
+  font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+  background: var(--bg); color: var(--text-sub); border: 1px solid var(--border);
+}
+.lane-badge.running { color: #fff; background: var(--accent); border-color: transparent; animation: pulse 1.3s infinite; }
+.lane-badge.completed { color: var(--ok); border-color: rgba(34,197,94,0.4); }
+.lane-badge.failed { color: var(--err); border-color: rgba(239,68,68,0.4); }
+.lane-desc { font-size: 11.5px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane-stats { font-size: 11px; color: var(--text-sub); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.65} }
+
+.filter-bar {
+  display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border);
+  background: var(--panel); flex-shrink: 0; overflow-x: auto;
+}
+.ftab {
+  border: 1px solid var(--border); background: var(--card); color: var(--text-sub);
+  border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.ftab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.trace-scroll {
+  flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.ev {
+  background: var(--card); border: 1px solid var(--border); border-left: 3.5px solid var(--accent);
+  border-radius: 8px; padding: 8px 10px; font-size: 12.5px;
+}
+.ev.agent-sub_1 { border-left-color: var(--sub1); }
+.ev.agent-sub_2 { border-left-color: var(--sub2); }
+.ev.agent-system { border-left-color: var(--ok); }
+.ev.ev-err { border-left-color: var(--err); }
+.ev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.ev-who { font-weight: 700; font-size: 12px; }
+.ev-time { font-family: Consolas, monospace; font-size: 11.5px; color: var(--text-sub); }
+.ev-body { color: var(--text); word-break: break-word; }
+.ev-details { margin-top: 5px; }
+.ev-details summary { cursor: pointer; font-size: 11.5px; color: var(--accent); }
+.ev-details pre {
+  margin: 4px 0 0; padding: 7px; border-radius: 6px; background: var(--bg);
+  border: 1px solid var(--border); overflow-x: auto; font-size: 11.5px; max-height: 220px;
+}
+.empty-tip {
+  text-align: center; color: var(--text-sub); padding: 48px 16px; font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <span class="brand-title">⚡ 本地一拖二 Subagent 工作台</span>
+      <span id="serverStatus" class="pill-status">
+        <span class="dot"></span>
+        <span id="serverStatusText">检测 llama-server...</span>
+      </span>
+    </div>
+    <div class="header-controls">
+      <span class="dir-label">默认调研目录</span>
+      <input id="targetDirInput" type="text" placeholder="输入本机项目目录路径...">
+      <button id="newSessionBtn" class="btn" type="button">🔄 新会话</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- 左栏：多轮对话 -->
+    <section class="pane pane-left">
+      <div class="pane-head">
+        <span>💬 多轮对话区</span>
+        <span id="sessionBadge">会话就绪</span>
+      </div>
+      <div class="presets">
+        <button class="preset-chip" data-q="启动两个subagent用web_search一个查找香港近期大事，一个查找澳门近期大事，最后汇总。" type="button">🌐 一拖二并行搜港/澳新闻</button>
+        <button class="preset-chip" data-q="请同时派出 2 个子代理并行调研当前项目：1 号负责梳理目录结构与核心入口，2 号负责核查配置与测试；最后汇总报告。" type="button">🚀 一拖二并行调研本地项目</button>
+        <button class="preset-chip" data-q="基于刚才的分析，有哪些重点或值得关注的细节？" type="button">💡 多轮追问</button>
+      </div>
+      <div id="chatScroll" class="chat-scroll">
+        <div class="empty-tip">
+          输入任意任务即可开始多轮对话；涉及多文件/多角度调研时，主 Agent 会自动并发启动最多 2 个后台 Subagent 协同处理。
+        </div>
+      </div>
+      <div class="composer">
+        <textarea id="queryInput" placeholder="输入指令（Enter 发送，Shift+Enter 换行）..."></textarea>
+        <button id="sendBtn" class="btn btn-primary" type="button">发送</button>
+      </div>
+    </section>
+
+    <!-- 右栏：主从泳道 + 轨迹流 -->
+    <section class="pane">
+      <div class="pane-head">
+        <span>🧭 实时并发泳道与轨迹看板</span>
+        <span id="activeRunBadge">等待任务</span>
+      </div>
+
+      <div class="lanes">
+        <div id="laneMain" class="lane-card main">
+          <div class="lane-top">
+            <span class="lane-name">🤖 主协调 Agent</span>
+            <span id="badgeMain" class="lane-badge">待命</span>
+          </div>
+          <div id="descMain" class="lane-desc">负责拆解任务、派生与汇总</div>
+          <div id="statMain" class="lane-stats">步数 0 | 工具 0</div>
+        </div>
+        <div id="laneSub1" class="lane-card sub1">
+          <div class="lane-top">
+            <span id="nameSub1" class="lane-name">⚡ 子代理 #1</span>
+            <span id="badgeSub1" class="lane-badge">空闲</span>
+          </div>
+          <div id="descSub1" class="lane-desc">等待主 Agent 分派任务...</div>
+          <div id="statSub1" class="lane-stats">步数 0 | 0 ms</div>
+        </div>
+        <div id="laneSub2" class="lane-card sub2">
+          <div class="lane-top">
+            <span id="nameSub2" class="lane-name">⚡ 子代理 #2</span>
+            <span id="badgeSub2" class="lane-badge">空闲</span>
+          </div>
+          <div id="descSub2" class="lane-desc">等待主 Agent 分派任务...</div>
+          <div id="statSub2" class="lane-stats">步数 0 | 0 ms</div>
+        </div>
+      </div>
+
+      <div id="filterBar" class="filter-bar">
+        <button class="ftab active" data-filter="ALL" type="button">全部轨迹</button>
+        <button class="ftab" data-filter="main" type="button">仅主 Agent</button>
+        <button class="ftab" data-filter="sub_1" type="button">仅子代理 #1</button>
+        <button class="ftab" data-filter="sub_2" type="button">仅子代理 #2</button>
+      </div>
+
+      <div id="traceScroll" class="trace-scroll">
+        <div class="empty-tip">发送第一条指令后，这里将实时流式展示主 Agent 与 2 个并发子代理的每一步推理与工具详情。</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const appState = {
+  sessionId: "sess_" + Math.random().toString(16).slice(2, 10),
+  runs: {},           // runId -> { query, status, events: [], summary, subagents, final_answer }
+  viewingRunId: null, // 当前右侧面板查看哪一轮轨迹
+  filterAgent: "ALL",
+  isBusy: false,
+  es: null,
+};
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// 轻量安全 Markdown 渲染（零外链库）
+function renderMarkdown(md) {
+  let text = escapeHtml(md || "");
+  // 代码块
+  text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code}</code></pre>`);
+  // 行内代码
+  text = text.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  // 加粗
+  text = text.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  // 标题
+  text = text.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+  text = text.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+  text = text.replace(/^# (.+)$/gm, "<h1>$1</h1>");
+  // 列表项与换行
+  const lines = text.split("\n");
+  let out = [];
+  let inUl = false;
+  for (const line of lines) {
+    const m = line.match(/^\s*[-*]\s+(.+)$/);
+    if (m) {
+      if (!inUl) { out.push("<ul>"); inUl = true; }
+      out.push(`<li>${m[1]}</li>`);
+    } else {
+      if (inUl) { out.push("</ul>"); inUl = false; }
+      if (line.trim() === "") continue;
+      if (line.startsWith("<h") || line.startsWith("<pre")) out.push(line);
+      else out.push(`<p>${line}</p>`);
+    }
+  }
+  if (inUl) out.push("</ul>");
+  return out.join("");
+}
+
+async function pollHealth() {
+  try {
+    const r = await fetch("/api/health");
+    const d = await r.json();
+    const el = document.getElementById("serverStatus");
+    const txt = document.getElementById("serverStatusText");
+    const dirInput = document.getElementById("targetDirInput");
+    if (!dirInput.value && d.default_target_dir) {
+      dirInput.value = d.default_target_dir;
+    }
+    const llm = d.llm || {};
+    if (llm.ok) {
+      el.className = "pill-status ok";
+      const slotsTxt = llm.slots_total ? `并发槽位 ${llm.slots_busy}/${llm.slots_total} 忙碌` : "接口在线";
+      txt.textContent = `${llm.model} · ${slotsTxt}`;
+    } else {
+      el.className = "pill-status err";
+      txt.textContent = "llama-server 未连接（请先运行 start_llama_server.ps1）";
+    }
+  } catch (_) {}
+}
+
+function updateLaneCard(prefix, { name, status, desc, stats }) {
+  const card = document.getElementById("lane" + prefix);
+  const badge = document.getElementById("badge" + prefix);
+  if (name) {
+    const nEl = document.getElementById("name" + prefix);
+    if (nEl) nEl.textContent = name;
+  }
+  card.classList.remove("running");
+  badge.className = "lane-badge";
+  const labelMap = { idle: "空闲", standby: "待命", queued: "排队中", running: "⚡ 运行中", completed: "✅ 完成", failed: "❌ 失败" };
+  badge.textContent = labelMap[status] || status;
+  if (status === "running" || status === "queued") {
+    card.classList.add("running");
+    badge.classList.add("running");
+  } else if (status === "completed") {
+    badge.classList.add("completed");
+  } else if (status === "failed") {
+    badge.classList.add("failed");
+  }
+  if (desc !== undefined) document.getElementById("desc" + prefix).textContent = desc;
+  if (stats !== undefined) document.getElementById("stat" + prefix).textContent = stats;
+}
+
+function refreshInspector() {
+  const runId = appState.viewingRunId;
+  const run = runId ? appState.runs[runId] : null;
+  const badge = document.getElementById("activeRunBadge");
+  const traceEl = document.getElementById("traceScroll");
+
+  if (!run) {
+    badge.textContent = "等待任务";
+    updateLaneCard("Main", { status: "standby", desc: "负责拆解任务、派生与汇总", stats: "步数 0 | 工具 0" });
+    updateLaneCard("Sub1", { name: "⚡ 子代理 #1", status: "idle", desc: "等待主 Agent 分派任务...", stats: "步数 0 | 0 ms" });
+    updateLaneCard("Sub2", { name: "⚡ 子代理 #2", status: "idle", desc: "等待主 Agent 分派任务...", stats: "步数 0 | 0 ms" });
+    traceEl.innerHTML = `<div class="empty-tip">发送第一条指令后，这里将实时流式展示主 Agent 与 2 个并发子代理的每一步推理与工具详情。</div>`;
+    return;
+  }
+
+  badge.textContent = `${run.run_id} · ${run.status === "running" ? "实时执行中" : "已结束"}`;
+
+  // 从事件流聚合 3 条泳道的当前实时状态
+  let mainStatus = run.status === "running" ? "running" : run.status;
+  let mainSteps = 0, mainTools = 0;
+  const subs = {
+    sub_1: { name: "⚡ 子代理 #1", status: "idle", desc: "未在本轮启用", steps: 0, tools: 0, ms: 0 },
+    sub_2: { name: "⚡ 子代理 #2", status: "idle", desc: "未在本轮启用", steps: 0, tools: 0, ms: 0 },
+  };
+
+  for (const ev of run.events) {
+    const aid = ev.agent_id;
+    if (aid === "main") {
+      if (ev.type === "llm_request") mainSteps = Math.max(mainSteps, ev.step || 0);
+      if (ev.type === "tool_call") mainTools += 1;
+      if (ev.type === "agent_done") mainStatus = ev.finished_reason === "llm_error" ? "failed" : "completed";
+    } else if (subs[aid]) {
+      const s = subs[aid];
+      if (ev.role) s.name = `⚡ ${ev.role}`;
+      if (ev.type === "subagent_status") {
+        s.status = ev.status;
+        if (ev.task_desc) s.desc = ev.task_desc;
+        if (ev.elapsed_ms) s.ms = ev.elapsed_ms;
+      }
+      if (ev.type === "llm_request") s.steps = Math.max(s.steps, ev.step || 0);
+      if (ev.type === "tool_call") s.tools += 1;
+      if (ev.ts_ms) s.ms = Math.max(s.ms, ev.ts_ms);
+    }
+  }
+
+  updateLaneCard("Main", {
+    status: mainStatus,
+    desc: run.query,
+    stats: `步数 ${mainSteps} | 工具 ${mainTools}`,
+  });
+  updateLaneCard("Sub1", {
+    name: subs.sub_1.name, status: subs.sub_1.status, desc: subs.sub_1.desc,
+    stats: `步数 ${subs.sub_1.steps} | 工具 ${subs.sub_1.tools}${subs.sub_1.ms ? ` | ${subs.sub_1.ms}ms` : ""}`,
+  });
+  updateLaneCard("Sub2", {
+    name: subs.sub_2.name, status: subs.sub_2.status, desc: subs.sub_2.desc,
+    stats: `步数 ${subs.sub_2.steps} | 工具 ${subs.sub_2.tools}${subs.sub_2.ms ? ` | ${subs.sub_2.ms}ms` : ""}`,
+  });
+
+  // 渲染事件时间轴
+  const filtered = run.events.filter(ev => appState.filterAgent === "ALL" || ev.agent_id === appState.filterAgent);
+  if (!filtered.length) {
+    traceEl.innerHTML = `<div class="empty-tip">当前筛选条件下暂无轨迹事件。</div>`;
+    return;
+  }
+
+  const baseWall = run.events[0]?.wall_ms || Date.now();
+  traceEl.innerHTML = filtered.map(ev => {
+    const offsetSec = ((ev.wall_ms - baseWall) / 1000).toFixed(2);
+    const cls = `agent-${ev.agent_id}` + (ev.type === "agent_error" || (ev.type === "tool_result" && ev.ok === false) ? " ev-err" : "");
+    let title = ev.type;
+    let body = "";
+    let detail = "";
+
+    if (ev.type === "agent_start") {
+      title = "启动推理循环";
+      body = `步数上限 ${ev.max_steps}`;
+    } else if (ev.type === "llm_request") {
+      title = `第 ${ev.step} 轮请求模型` + (ev.forced ? "（强制收口）" : "");
+      body = "等待模型决策...";
+    } else if (ev.type === "llm_thought") {
+      title = `第 ${ev.step} 轮伴随说明`;
+      body = escapeHtml(ev.text);
+    } else if (ev.type === "tool_call") {
+      title = `调用工具 ${ev.tool}`;
+      body = `<code>${escapeHtml(JSON.stringify(ev.args))}</code>`;
+    } else if (ev.type === "tool_result") {
+      title = `工具返回 ${ev.tool} [${ev.ok ? "OK" : "ERR"} · ${ev.latency_ms}ms]`;
+      body = escapeHtml(ev.preview || "");
+      if (ev.full_content && ev.full_content.length > 240) {
+        detail = `<details class="ev-details"><summary>展开完整返回（${ev.full_content.length} 字）</summary><pre>${escapeHtml(ev.full_content)}</pre></details>`;
+      }
+    } else if (ev.type === "subagent_status") {
+      title = `子代理状态 → ${ev.status}`;
+      body = ev.summary ? escapeHtml(ev.summary.slice(0, 180)) : escapeHtml(ev.task_desc || "");
+    } else if (ev.type === "intervention") {
+      title = "Harness 护栏拦截";
+      body = escapeHtml(ev.reason);
+    } else if (ev.type === "final_answer") {
+      title = `产出最终结论（第 ${ev.step} 轮）`;
+      body = escapeHtml((ev.answer || "").slice(0, 180)) + ((ev.answer || "").length > 180 ? "..." : "");
+    } else if (ev.type === "agent_done") {
+      const u = ev.usage || {};
+      title = `执行结束（${ev.finished_reason}）`;
+      body = `耗时 ${ev.elapsed_ms} ms | prompt=${u.prompt || 0} / completion=${u.completion || 0} tok`;
+    } else if (ev.type === "run_finished") {
+      title = "本轮任务全部结束";
+      body = `共派生 ${ev.subagents?.length || 0} 个子代理，总耗时 ${ev.summary?.elapsed_ms || 0} ms`;
+    } else if (ev.type === "agent_error") {
+      title = "异常错误";
+      body = escapeHtml(ev.error);
+    }
+
+    return `
+      <div class="ev ${cls}">
+        <div class="ev-head">
+          <span class="ev-who">[${escapeHtml(ev.agent_label || ev.agent_id)}] ${escapeHtml(title)}</span>
+          <span class="ev-time">+${offsetSec}s</span>
+        </div>
+        <div class="ev-body">${body}</div>
+        ${detail}
+      </div>`;
+  }).join("");
+  traceEl.scrollTop = traceEl.scrollHeight;
+}
+
+function renderChatStream() {
+  const scroll = document.getElementById("chatScroll");
+  const list = Object.values(appState.runs);
+  if (!list.length) {
+    scroll.innerHTML = `<div class="empty-tip">输入任意任务即可开始多轮对话；涉及多文件/多角度调研时，主 Agent 会自动并发启动最多 2 个后台 Subagent 协同处理。</div>`;
+    return;
+  }
+  scroll.innerHTML = list.map(run => {
+    const isSelected = appState.viewingRunId === run.run_id;
+    let assistantContent = "";
+    if (run.status === "running") {
+      const lastEv = run.events[run.events.length - 1];
+      const hint = lastEv ? `${lastEv.agent_label || lastEv.agent_id}: ${lastEv.type}` : "调度中...";
+      assistantContent = `<p style="color:var(--text-sub)">⏳ 正在协调思考与并发执行（${escapeHtml(hint)}）...</p>`;
+    } else {
+      assistantContent = renderMarkdown(run.final_answer || "");
+      const s = run.summary || {};
+      const u = s.usage_total || {};
+      assistantContent += `
+        <div class="run-footer">
+          <span>⏱ ${((s.elapsed_ms || 0)/1000).toFixed(1)}s · 主代理 ${s.steps_used || 0} 步 · 子代理 ${s.subagent_count || 0} 个 · ${u.prompt || 0}+${u.completion || 0} tok</span>
+          <button class="trace-link ${isSelected ? "active" : ""}" data-view-run="${run.run_id}" type="button">${isSelected ? "正在查看轨迹" : "查看本轮轨迹"}</button>
+        </div>`;
+    }
+    return `
+      <div class="msg user">
+        <div class="msg-meta">你</div>
+        <div class="bubble">${escapeHtml(run.query)}</div>
+      </div>
+      <div class="msg assistant">
+        <div class="msg-meta">🤖 主协调 Agent · ${run.run_id}</div>
+        <div class="bubble">${assistantContent}</div>
+      </div>`;
+  }).join("");
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+async function sendQuery() {
+  if (appState.isBusy) return;
+  const input = document.getElementById("queryInput");
+  const query = input.value.trim();
+  if (!query) return;
+
+  const targetDir = document.getElementById("targetDirInput").value.trim();
+  appState.isBusy = true;
+  document.getElementById("sendBtn").disabled = true;
+  input.value = "";
+
+  try {
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query,
+        target_dir: targetDir,
+        session_id: appState.sessionId,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "提交失败");
+
+    appState.sessionId = data.session_id;
+    const runId = data.run_id;
+    appState.runs[runId] = {
+      run_id: runId, query, status: "running", events: [], final_answer: "", summary: {}, subagents: [],
+    };
+    appState.viewingRunId = runId;
+    renderChatStream();
+    refreshInspector();
+
+    if (appState.es) appState.es.close();
+    const es = new EventSource(`/api/runs/${runId}/stream`);
+    appState.es = es;
+
+    es.onmessage = (msgEvent) => {
+      const ev = JSON.parse(msgEvent.data);
+      const r = appState.runs[runId];
+      if (!r) return;
+      r.events.push(ev);
+      if (ev.type === "run_finished") {
+        r.status = ev.status || "completed";
+        r.final_answer = ev.final_answer || "";
+        r.summary = ev.summary || {};
+        r.subagents = ev.subagents || [];
+        es.close();
+        appState.isBusy = false;
+        document.getElementById("sendBtn").disabled = false;
+      }
+      renderChatStream();
+      if (appState.viewingRunId === runId) refreshInspector();
+    };
+
+    es.onerror = async () => {
+      // 兜底查询完整 JSON 以防流提前断开
+      try {
+        const res = await fetch(`/api/runs/${runId}`);
+        if (res.ok) {
+          const full = await res.json();
+          if (full.status !== "running") {
+            appState.runs[runId] = full;
+            es.close();
+            appState.isBusy = false;
+            document.getElementById("sendBtn").disabled = false;
+            renderChatStream();
+            refreshInspector();
+          }
+        }
+      } catch (_) {}
+    };
+  } catch (e) {
+    appState.isBusy = false;
+    document.getElementById("sendBtn").disabled = false;
+    alert("请求出错：" + e.message);
+  }
+}
+
+document.getElementById("sendBtn").addEventListener("click", sendQuery);
+document.getElementById("queryInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendQuery();
+  }
+});
+
+document.querySelectorAll(".preset-chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.getElementById("queryInput").value = btn.getAttribute("data-q");
+    document.getElementById("queryInput").focus();
+  });
+});
+
+document.getElementById("filterBar").addEventListener("click", (e) => {
+  const btn = e.target.closest(".ftab");
+  if (!btn) return;
+  appState.filterAgent = btn.getAttribute("data-filter");
+  document.querySelectorAll(".ftab").forEach(el => el.classList.toggle("active", el === btn));
+  refreshInspector();
+});
+
+document.getElementById("chatScroll").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-view-run]");
+  if (!btn) return;
+  appState.viewingRunId = btn.getAttribute("data-view-run");
+  renderChatStream();
+  refreshInspector();
+});
+
+document.getElementById("newSessionBtn").addEventListener("click", async () => {
+  if (appState.isBusy) return;
+  await fetch("/api/sessions/reset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: appState.sessionId }),
+  });
+  appState.runs = {};
+  appState.viewingRunId = null;
+  renderChatStream();
+  refreshInspector();
+});
+
+pollHealth();
+setInterval(pollHealth, 3500);
+</script>
+</body>
+</html>
