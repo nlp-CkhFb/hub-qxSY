@@ -1,0 +1,13 @@
+{
+  "name": "subagent-harness",
+  "version": "1.0.0",
+  "description": "可复用的子 agent 派发 harness：并发调度、指数退避重试、结构化汇总。零第三方依赖。",
+  "private": true,
+  "scripts": {
+    "demo": "node demo/demo.js",
+    "smoke": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
